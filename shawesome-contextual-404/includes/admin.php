@@ -320,6 +320,29 @@ function shawesome_c404_action_links( $links ) {
 add_filter( 'plugin_action_links_' . plugin_basename( dirname( __DIR__ ) . '/shawesome-contextual-404.php' ), 'shawesome_c404_action_links' );
 
 /**
+ * Link the WordPress.org page and the reviews in the plugin row. Skipped if
+ * another plugin loaded shawesome-wordpress-admin, which adds these links for
+ * all shawesome plugins.
+ *
+ * @param string[] $meta Row meta links.
+ * @param string   $file Plugin file.
+ * @param array    $data Plugin data.
+ * @return string[]
+ */
+function shawesome_c404_row_meta( $meta, $file, $data ) {
+	if ( empty( $data['slug'] ) || plugin_basename( dirname( __DIR__ ) . '/shawesome-contextual-404.php' ) !== $file || function_exists( 'shawesome_admin_plugin_row_meta' ) ) {
+		return $meta;
+	}
+
+	$url    = 'https://wordpress.org/plugins/' . $data['slug'] . '/';
+	$meta[] = '<a href="' . esc_url( $url ) . '" target="_blank">' . esc_html__( 'WordPress.org Plugin Page &#187;', 'shawesome-contextual-404' ) . '</a>';
+	$meta[] = '<a href="' . esc_url( $url . '#reviews' ) . '" target="_blank">' . esc_html__( 'Reviews', 'shawesome-contextual-404' ) . '</a>';
+
+	return $meta;
+}
+add_filter( 'plugin_row_meta', 'shawesome_c404_row_meta', 10, 3 );
+
+/**
  * Sanitize a posted path rule.
  *
  * Regular expressions are stored as entered, since sanitize_text_field()
