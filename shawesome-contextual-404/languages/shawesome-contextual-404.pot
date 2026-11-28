@@ -3,7 +3,7 @@
 # This file is distributed under the same license as the plugin (GPL-2.0-or-later).
 msgid ""
 msgstr ""
-"Project-Id-Version: shawesome Contextual 404 – Different 404 Pages by Post Type and URL 1.0.0\n"
+"Project-Id-Version: shawesome Contextual 404 – Different 404 Pages by Post Type and URL 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/shawesome-code/shawesome-contextual-404/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
