@@ -1,16 +1,12 @@
 /**
- * Settings page: repeater of the path rules, URL test, save bar; log: month
- * filter and confirmation before deleting the statistics.
+ * Settings page: repeater of the path rules, URL test, save bar; log:
+ * confirmation before deleting the statistics.
  *
  * The first matching rule wins, so the order of the rows is the order of
  * precedence. The form posts the rows in that order; their keys only tell
  * them apart, so moving a row never renames its fields.
  */
 jQuery( function ( $ ) {
-	$( '#sc404-month' ).on( 'change', function () {
-		this.form.submit();
-	} );
-
 	$( '[data-confirm]' ).on( 'click', function () {
 		return window.confirm( $( this ).data( 'confirm' ) );
 	} );

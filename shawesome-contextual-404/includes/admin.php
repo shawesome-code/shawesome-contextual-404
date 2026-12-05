@@ -13,6 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/statistics.php';
 
+if ( is_multisite() ) {
+	require_once __DIR__ . '/network.php';
+}
+
 /**
  * URL of the settings page.
  *
@@ -67,16 +71,16 @@ add_action( 'admin_menu', 'shawesome_c404_admin_menu' );
 
 /**
  * Load the styles on the plugin page, the list of 404 pages and the
- * dashboard, and the script on the plugin page.
+ * dashboards, and the script on the plugin page.
  */
 function shawesome_c404_enqueue_assets() {
 	global $plugin_page;
 
 	$screen  = get_current_screen();
-	$is_page = 'shawesome-c404' === $plugin_page;
+	$is_page = in_array( $plugin_page, array( 'shawesome-c404', 'shawesome-c404-network' ), true );
 	$file    = dirname( __DIR__ ) . '/shawesome-contextual-404.php';
 
-	if ( ! $is_page && ! ( $screen && in_array( $screen->id, array( 'edit-' . SHAWESOME_C404_POST_TYPE, 'dashboard' ), true ) ) ) {
+	if ( ! $is_page && ! ( $screen && in_array( $screen->id, array( 'edit-' . SHAWESOME_C404_POST_TYPE, 'dashboard', 'dashboard-network' ), true ) ) ) {
 		return;
 	}
 
@@ -135,6 +139,18 @@ function shawesome_c404_count_pages() {
 }
 
 /**
+ * Render the plugin name and the version.
+ */
+function shawesome_c404_render_title() {
+	?>
+	<?php // Same text as the plugin name in the header, so it shares its translation. ?>
+	<h1><?php esc_html_e( 'shawesome Contextual 404 – Different 404 Pages by Post Type and URL', 'shawesome-contextual-404' ); ?></h1>
+	<?php /* translators: %s: version number of the plugin */ ?>
+	<p class="sc404-version"><?php echo esc_html( sprintf( __( 'Version %s', 'shawesome-contextual-404' ), SHAWESOME_C404_VERSION ) ); ?></p>
+	<?php
+}
+
+/**
  * Render the header of all tabs: plugin name, version and tabs.
  *
  * @param string $current Key of the current tab.
@@ -144,12 +160,10 @@ function shawesome_c404_render_header( $current ) {
 		'pages'    => array( __( '404 Pages', 'shawesome-contextual-404' ), admin_url( 'edit.php?post_type=' . SHAWESOME_C404_POST_TYPE ) ),
 		'settings' => array( __( 'Settings', 'shawesome-contextual-404' ), shawesome_c404_page_url() ),
 		'log'      => array( __( '404 Log', 'shawesome-contextual-404' ), shawesome_c404_page_url( array( 'tab' => 'log' ) ) ),
+		'faq'      => array( __( 'FAQ', 'shawesome-contextual-404' ), shawesome_c404_page_url( array( 'tab' => 'faq' ) ) ),
 	);
+	shawesome_c404_render_title();
 	?>
-	<?php // Same text as the plugin name in the header, so it shares its translation. ?>
-	<h1><?php esc_html_e( 'shawesome Contextual 404 – Different 404 Pages by Post Type and URL', 'shawesome-contextual-404' ); ?></h1>
-	<?php /* translators: %s: version number of the plugin */ ?>
-	<p class="sc404-version"><?php echo esc_html( sprintf( __( 'Version %s', 'shawesome-contextual-404' ), SHAWESOME_C404_VERSION ) ); ?></p>
 	<nav class="nav-tab-wrapper sc404-tabs" aria-label="<?php esc_attr_e( 'Contextual 404', 'shawesome-contextual-404' ); ?>">
 		<?php foreach ( $tabs as $key => $tab ) : ?>
 			<a href="<?php echo esc_url( $tab[1] ); ?>" class="nav-tab<?php echo $key === $current ? ' nav-tab-active' : ''; ?>"<?php echo $key === $current ? ' aria-current="page"' : ''; ?>>
@@ -305,6 +319,145 @@ function shawesome_c404_disable_months_dropdown( $disable, $post_type ) {
 	return SHAWESOME_C404_POST_TYPE === $post_type ? true : $disable;
 }
 add_filter( 'disable_months_dropdown', 'shawesome_c404_disable_months_dropdown', 10, 2 );
+
+/**
+ * Render the FAQ: questions grouped by topic as cards that expand, and a
+ * sidebar with help. The questions match the FAQ in readme.txt, plus which
+ * 404 page a URL gets.
+ */
+function shawesome_c404_render_faq() {
+	$test = shawesome_c404_page_url() . '#sc404-test-url';
+
+	$groups = array(
+		array(
+			'title' => __( 'Troubleshooting', 'shawesome-contextual-404' ),
+			'desc'  => __( 'When the wrong 404 page appears', 'shawesome-contextual-404' ),
+			'items' => array(
+				array(
+					'id'   => 'same-page',
+					'q'    => __( 'Posts and pages show the same 404 page.', 'shawesome-contextual-404' ),
+					'body' => array(
+						sprintf(
+							/* translators: 1: permalink structure, 2: example permalink structure */
+							__( 'With the permalink structure %1$s they cannot be told apart, see “Which 404 page does a URL get?”. Use a prefix for posts, e.g. %2$s.', 'shawesome-contextual-404' ),
+							'<code>/%postname%/</code>',
+							'<code>/blog/%postname%/</code>'
+						),
+					),
+				),
+				array(
+					'id'   => 'not-shown',
+					'q'    => __( 'A 404 page is not shown.', 'shawesome-contextual-404' ),
+					'body' => array( __( 'Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence.', 'shawesome-contextual-404' ) ),
+				),
+			),
+		),
+		array(
+			'title' => __( 'How it works', 'shawesome-contextual-404' ),
+			'desc'  => __( 'The order of the checks', 'shawesome-contextual-404' ),
+			'items' => array(
+				array(
+					'id'     => 'order',
+					'q'      => __( 'Which 404 page does a URL get?', 'shawesome-contextual-404' ),
+					'body'   => array(
+						__( 'For a request, the plugin checks in this order:', 'shawesome-contextual-404' ),
+						array(
+							__( '<strong>Path rules</strong> – a prefix or a regular expression, in the order you entered them.', 'shawesome-contextual-404' ),
+							__( '<strong>Query vars</strong> – what the rewrite rules of WordPress recognized: a post type, a taxonomy of a post type, a date.', 'shawesome-contextual-404' ),
+							/* translators: %s: example URL prefix */
+							sprintf( __( '<strong>URL prefixes</strong> – the rewrite slug or the archive of a post type, e.g. %s.', 'shawesome-contextual-404' ), '<code>/shop/</code>' ),
+							__( '<strong>Parent pages</strong> – URLs below an existing page belong to the post type Pages.', 'shawesome-contextual-404' ),
+							__( '<strong>Default</strong> – the page selected as the default, otherwise the 404 page of your theme.', 'shawesome-contextual-404' ),
+						),
+						sprintf(
+							/* translators: %s: permalink structure */
+							__( 'With the permalink structure %s, posts and pages both live in the root. A URL such as /xyz does not reveal what was requested, so the default applies.', 'shawesome-contextual-404' ),
+							'<code>/%postname%/</code>'
+						),
+					),
+					'action' => array(
+						'url'  => $test,
+						'text' => __( 'Test a URL', 'shawesome-contextual-404' ),
+					),
+				),
+			),
+		),
+		array(
+			'title' => __( 'Compatibility', 'shawesome-contextual-404' ),
+			'desc'  => __( 'Networks, shops and removal', 'shawesome-contextual-404' ),
+			'items' => array(
+				array(
+					'id'   => 'multisite',
+					'q'    => __( 'Does it work in a multisite network?', 'shawesome-contextual-404' ),
+					'body' => array( __( 'Yes. Each site has its own 404 pages, rules and statistics. Activated for the network, the network admin shows a network log of all sites. On uninstall, the data of every site is removed.', 'shawesome-contextual-404' ) ),
+				),
+				array(
+					'id'   => 'woocommerce',
+					'q'    => __( 'Does it work with WooCommerce?', 'shawesome-contextual-404' ),
+					'body' => array(
+						sprintf(
+							/* translators: %s: example product base */
+							__( 'Yes. Missing products, product categories, tags and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base %s. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.', 'shawesome-contextual-404' ),
+							'<code>/shop/%product_cat%/</code>'
+						),
+					),
+				),
+				array(
+					'id'   => 'uninstall',
+					'q'    => __( 'What happens on uninstall?', 'shawesome-contextual-404' ),
+					'body' => array( __( 'The settings, all 404 pages and the statistics are deleted.', 'shawesome-contextual-404' ) ),
+				),
+			),
+		),
+	);
+
+	$allowed = array(
+		'strong' => array(),
+		'code'   => array(),
+	);
+	?>
+	<div class="sc404-faq">
+		<div class="sc404-faq__groups">
+			<?php foreach ( $groups as $g => $group ) : ?>
+				<section class="sc404-faq__group">
+					<header>
+						<h2><?php echo esc_html( $group['title'] ); ?></h2>
+						<span><?php echo esc_html( $group['desc'] ); ?></span>
+					</header>
+					<?php foreach ( $group['items'] as $i => $item ) : ?>
+						<details class="sc404-faq__item" id="faq-<?php echo esc_attr( $item['id'] ); ?>"<?php echo 0 === $g && 0 === $i ? ' open' : ''; ?>>
+							<summary><span class="sc404-faq__icon" aria-hidden="true"></span><span class="sc404-faq__q"><?php echo esc_html( $item['q'] ); ?></span></summary>
+							<div class="sc404-faq__body">
+								<?php foreach ( $item['body'] as $block ) : ?>
+									<?php if ( is_array( $block ) ) : ?>
+										<ol>
+											<?php foreach ( $block as $step ) : ?>
+												<li><?php echo wp_kses( $step, $allowed ); ?></li>
+											<?php endforeach; ?>
+										</ol>
+									<?php else : ?>
+										<p><?php echo wp_kses( $block, $allowed ); ?></p>
+									<?php endif; ?>
+								<?php endforeach; ?>
+								<?php if ( ! empty( $item['action'] ) ) : ?>
+									<a href="<?php echo esc_url( $item['action']['url'] ); ?>"><?php echo esc_html( $item['action']['text'] ); ?> &rarr;</a>
+								<?php endif; ?>
+							</div>
+						</details>
+					<?php endforeach; ?>
+				</section>
+			<?php endforeach; ?>
+		</div>
+
+		<aside class="sc404-faq__help">
+			<h2><?php esc_html_e( 'Need more help?', 'shawesome-contextual-404' ); ?></h2>
+			<p><?php esc_html_e( 'The field “Test URL” below the path rules shows which 404 page a URL would get, with the values not yet saved.', 'shawesome-contextual-404' ); ?></p>
+			<a class="button button-primary" href="<?php echo esc_url( $test ); ?>"><?php esc_html_e( 'Test a URL', 'shawesome-contextual-404' ); ?></a>
+			<a href="https://wordpress.org/support/plugin/shawesome-contextual-404/"><?php esc_html_e( 'Support forum', 'shawesome-contextual-404' ); ?></a>
+		</aside>
+	</div>
+	<?php
+}
 
 /**
  * Add a "Settings" link to the plugin row in Plugins.
@@ -589,9 +742,13 @@ function shawesome_c404_render_page() {
 	}
 
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only.
-	$tab     = isset( $_GET['tab'] ) && 'log' === $_GET['tab'] ? 'log' : 'settings';
+	$tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 	$updated = isset( $_GET['updated'] ) ? sanitize_key( wp_unslash( $_GET['updated'] ) ) : '';
 	// phpcs:enable
+
+	if ( ! in_array( $tab, array( 'log', 'faq' ), true ) ) {
+		$tab = 'settings';
+	}
 
 	$notices = array(
 		'settings' => array( 'success', __( 'Settings saved.', 'shawesome-contextual-404' ) ),
@@ -607,6 +764,8 @@ function shawesome_c404_render_page() {
 		<?php
 		if ( 'log' === $tab ) {
 			shawesome_c404_render_log();
+		} elseif ( 'faq' === $tab ) {
+			shawesome_c404_render_faq();
 		} else {
 			shawesome_c404_render_settings( 'settings' === $updated || 'invalid' === $updated );
 		}

@@ -123,6 +123,76 @@ function shawesome_c404_render_overview( $categories ) {
 }
 
 /**
+ * A stored path for display: decoded, unless it is invalid UTF-8 or contains
+ * control characters, which stay encoded.
+ *
+ * @param string $stored Stored path, percent-encoded, without leading slash.
+ * @return array{0: string, 1: string} Decoded path and the path to show, both
+ *                                     with a leading slash. Not escaped.
+ */
+function shawesome_c404_readable_path( $stored ) {
+	$path     = '/' . rawurldecode( $stored );
+	$readable = '' !== wp_check_invalid_utf8( $path ) && ! preg_match( '/[\x00-\x1F\x7F]/', $path );
+
+	return array( $path, $readable ? $path : '/' . $stored );
+}
+
+/**
+ * Link to the settings with a new path rule for a path and the path in the
+ * URL test.
+ *
+ * @param string $path         Decoded path, see shawesome_c404_readable_path().
+ * @param string $settings_url URL of the settings page of the site.
+ * @return string
+ */
+function shawesome_c404_path_rule_url( $path, $settings_url ) {
+	return add_query_arg(
+		array(
+			'rule' => rawurlencode( (string) strtok( $path, '/' ) ),
+			'test' => rawurlencode( $path ),
+		),
+		$settings_url
+	);
+}
+
+/**
+ * Render the month selection, which reloads the page on change (admin.js).
+ *
+ * @param string               $action URL the form is sent to.
+ * @param array<string, mixed> $hidden Hidden fields: name => value.
+ * @param int                  $month  Selected month.
+ */
+function shawesome_c404_render_month_select( $action, $hidden, $month ) {
+	$months = array( 0 => __( 'All months', 'shawesome-contextual-404' ) ) + shawesome_c404_months();
+	?>
+	<form method="get" action="<?php echo esc_url( $action ); ?>" class="sc404-month-form">
+		<?php foreach ( $hidden as $name => $value ) : ?>
+			<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>">
+		<?php endforeach; ?>
+		<label class="screen-reader-text" for="sc404-month"><?php esc_html_e( 'Month', 'shawesome-contextual-404' ); ?></label>
+		<select name="month" id="sc404-month">
+			<?php foreach ( $months as $value => $label ) : ?>
+				<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $month, $value ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<?php submit_button( __( 'Show', 'shawesome-contextual-404' ), 'secondary', '', false ); ?>
+	</form>
+	<?php
+}
+
+/**
+ * The month selected with ?month=, 0 for all months.
+ *
+ * @return int Month as YYYYMM.
+ */
+function shawesome_c404_selected_month() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+	$month = isset( $_GET['month'] ) ? absint( $_GET['month'] ) : 0;
+
+	return isset( shawesome_c404_months()[ $month ] ) ? $month : 0;
+}
+
+/**
  * Sort the URLs of the log. This happens here and not in the query, as the
  * table shows the most frequent URLs in any order, and as categories are
  * sorted by their label.
@@ -187,17 +257,12 @@ function shawesome_c404_render_sort_header( $column, $label, $month, $orderby, $
  * all months, and the order selected with ?orderby= and ?order=.
  */
 function shawesome_c404_render_log() {
-	$months = array( 0 => __( 'All months', 'shawesome-contextual-404' ) ) + shawesome_c404_months();
+	$month = shawesome_c404_selected_month();
 
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only.
-	$month   = isset( $_GET['month'] ) ? absint( $_GET['month'] ) : 0;
 	$orderby = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : '';
 	$order   = isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : '';
 	// phpcs:enable
-
-	if ( ! isset( $months[ $month ] ) ) {
-		$month = 0;
-	}
 
 	if ( ! in_array( $orderby, array( 'path', 'category', 'hits' ), true ) ) {
 		$orderby = 'hits';
@@ -215,19 +280,18 @@ function shawesome_c404_render_log() {
 			<h2><?php esc_html_e( '404 Log', 'shawesome-contextual-404' ); ?></h2>
 			<p><?php esc_html_e( 'Which category caught the requests that were not found?', 'shawesome-contextual-404' ); ?></p>
 		</div>
-		<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" id="sc404-month-form">
-			<input type="hidden" name="page" value="shawesome-c404">
-			<input type="hidden" name="tab" value="log">
-			<input type="hidden" name="orderby" value="<?php echo esc_attr( $orderby ); ?>">
-			<input type="hidden" name="order" value="<?php echo esc_attr( $order ); ?>">
-			<label class="screen-reader-text" for="sc404-month"><?php esc_html_e( 'Month', 'shawesome-contextual-404' ); ?></label>
-			<select name="month" id="sc404-month">
-				<?php foreach ( $months as $value => $label ) : ?>
-					<option value="<?php echo esc_attr( (string) $value ); ?>" <?php selected( $month, $value ); ?>><?php echo esc_html( $label ); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<noscript><?php submit_button( __( 'Show', 'shawesome-contextual-404' ), 'secondary', '', false ); ?></noscript>
-		</form>
+		<?php
+		shawesome_c404_render_month_select(
+			admin_url( 'admin.php' ),
+			array(
+				'page'    => 'shawesome-c404',
+				'tab'     => 'log',
+				'orderby' => $orderby,
+				'order'   => $order,
+			),
+			$month
+		);
+		?>
 	</div>
 
 	<?php if ( ! $settings['logging'] ) : ?>
@@ -242,8 +306,9 @@ function shawesome_c404_render_log() {
 
 	<?php if ( $urls ) : ?>
 		<section class="sc404-card">
-			<?php shawesome_c404_render_card_head( __( 'Most frequent URLs', 'shawesome-contextual-404' ), __( 'The 100 most frequent. Frequent URLs in “Default” are candidates for a path rule.', 'shawesome-contextual-404' ) ); ?>
-			<div class="sc404-table-wrap">
+			<?php $title = __( 'Most frequent URLs', 'shawesome-contextual-404' ); ?>
+			<?php shawesome_c404_render_card_head( $title, __( 'The 100 most frequent. Frequent URLs in “Default” are candidates for a path rule.', 'shawesome-contextual-404' ) ); ?>
+			<div class="sc404-table-wrap" tabindex="0" role="region" aria-label="<?php echo esc_attr( $title ); ?>">
 				<table class="sc404-urls">
 					<thead>
 						<tr>
@@ -252,7 +317,7 @@ function shawesome_c404_render_log() {
 							shawesome_c404_render_sort_header( 'category', __( 'Category', 'shawesome-contextual-404' ), $month, $orderby, $order );
 							shawesome_c404_render_sort_header( 'hits', __( 'Hits', 'shawesome-contextual-404' ), $month, $orderby, $order );
 							?>
-							<td><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'shawesome-contextual-404' ); ?></span></td>
+							<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'shawesome-contextual-404' ); ?></span></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -260,9 +325,8 @@ function shawesome_c404_render_log() {
 							<?php
 							$group = shawesome_c404_category_group( $row['category'] );
 							$color = isset( $segments[ $group ] ) ? $segments[ $group ]['color'] : '#8c8f94';
-							$path  = '/' . rawurldecode( $row['path'] );
-							// Invalid UTF-8 and control characters stay encoded.
-							$shown = '' !== wp_check_invalid_utf8( $path ) && ! preg_match( '/[\x00-\x1F\x7F]/', $path ) ? $path : '/' . $row['path'];
+
+							list( $path, $shown ) = shawesome_c404_readable_path( $row['path'] );
 							?>
 							<tr>
 								<td class="sc404-url">
@@ -277,12 +341,7 @@ function shawesome_c404_render_log() {
 								<td>
 									<?php if ( '' !== $row['path'] ) : ?>
 										<?php
-										$link = shawesome_c404_page_url(
-											array(
-												'rule' => rawurlencode( (string) strtok( $path, '/' ) ),
-												'test' => rawurlencode( $path ),
-											)
-										);
+										$link = shawesome_c404_path_rule_url( $path, shawesome_c404_page_url() );
 										/* translators: %s: requested path */
 										$label = sprintf( __( 'Add a path rule for %s', 'shawesome-contextual-404' ), $shown );
 										?>

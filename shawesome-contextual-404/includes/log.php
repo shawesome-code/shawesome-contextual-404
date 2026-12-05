@@ -178,16 +178,17 @@ function shawesome_c404_month_range( $month ) {
 /**
  * Errors per category, the most frequent first.
  *
- * @param int $month Month as YYYYMM, 0 for all months.
+ * @param int    $month Month as YYYYMM, 0 for all months.
+ * @param string $table Table, by default the one of the current site.
  * @return array[] Rows with category and hits.
  */
-function shawesome_c404_get_categories( $month ) {
+function shawesome_c404_get_categories( $month, $table = '' ) {
 	global $wpdb;
 
 	list( $first, $last ) = shawesome_c404_month_range( $month );
 
 	return (array) $wpdb->get_results(
-		$wpdb->prepare( 'SELECT category, SUM(hits) AS hits FROM %i WHERE month BETWEEN %d AND %d GROUP BY category ORDER BY hits DESC', shawesome_c404_log_table(), $first, $last ),
+		$wpdb->prepare( 'SELECT category, SUM(hits) AS hits FROM %i WHERE month BETWEEN %d AND %d GROUP BY category ORDER BY hits DESC', $table ? $table : shawesome_c404_log_table(), $first, $last ),
 		ARRAY_A
 	);
 }
@@ -195,18 +196,19 @@ function shawesome_c404_get_categories( $month ) {
 /**
  * Most frequent URLs.
  *
- * @param int $month Month as YYYYMM, 0 for all months.
- * @param int $limit Number of URLs.
+ * @param int    $month Month as YYYYMM, 0 for all months.
+ * @param int    $limit Number of URLs.
+ * @param string $table Table, by default the one of the current site.
  * @return array[] Rows with path, category and hits. An empty path stands for
  *                 URLs beyond the limit of a month.
  */
-function shawesome_c404_get_urls( $month, $limit ) {
+function shawesome_c404_get_urls( $month, $limit, $table = '' ) {
 	global $wpdb;
 
 	list( $first, $last ) = shawesome_c404_month_range( $month );
 
 	return (array) $wpdb->get_results(
-		$wpdb->prepare( 'SELECT path, category, SUM(hits) AS hits FROM %i WHERE month BETWEEN %d AND %d GROUP BY path, category ORDER BY hits DESC LIMIT %d', shawesome_c404_log_table(), $first, $last, $limit ),
+		$wpdb->prepare( 'SELECT path, category, SUM(hits) AS hits FROM %i WHERE month BETWEEN %d AND %d GROUP BY path, category ORDER BY hits DESC LIMIT %d', $table ? $table : shawesome_c404_log_table(), $first, $last, $limit ),
 		ARRAY_A
 	);
 }

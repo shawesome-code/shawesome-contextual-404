@@ -4,7 +4,7 @@ Tags: 404, error page, post type, not found, multilingual
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,14 @@ Only the path of a URL is stored, percent-encoded and without its query string, 
 
 Counting can be switched off in the tab *Settings*. The statistics can be deleted in the tab *404 Log*.
 
+**Network log**
+
+In a multisite network, activated for the network, *Network Admin → shawesome → Contextual 404* shows the 404 errors of all sites together: the bar by category, the sites with the most errors, and the most frequent URLs with a shortcut to a new path rule of their site. A widget on the network dashboard shows the current month of all sites and the 404 errors per site. Settings, 404 pages and counting stay per site.
+
+**FAQ**
+
+The tab *FAQ* explains which 404 page a URL gets and answers the questions of the FAQ.
+
 **For developers**
 
 * Filter `shawesome_c404_page_id` – change the 404 page of a request.
@@ -74,7 +82,7 @@ Only published 404 pages are shown. If an existing redirect applies to the URL, 
 
 = Does it work in a multisite network? =
 
-Yes. Each site has its own 404 pages, rules and statistics. On uninstall, the data of every site is removed.
+Yes. Each site has its own 404 pages, rules and statistics. Activated for the network, the network admin shows a network log of all sites. On uninstall, the data of every site is removed.
 
 = Does it work with WooCommerce? =
 
@@ -93,8 +101,18 @@ The settings, all 404 pages and the statistics are deleted.
 5. Front end: the 404 page of a path rule for a shop URL.
 6. Front end: the 404 page for posts.
 7. Front end: the 404 page for pages.
+8. FAQ: which 404 page a URL gets, and answers to common questions.
+9. Network log: the 404 errors of all sites of a multisite network, the sites with the most errors and the most frequent URLs.
+10. Network dashboard widget with the 404 errors of the current month, in total and per site.
 
 == Changelog ==
+
+= 1.2.0 =
+* Network log: in a multisite network, activated for the network, the network admin shows the 404 errors of all sites together.
+* Network dashboard widget with the 404 errors of the current month, in total and per site.
+* The month in the 404 log is chosen with the button "Show" instead of on change.
+* Tab FAQ on the plugin screens: which 404 page a URL gets and the questions of the FAQ.
+* The tables of the 404 log no longer widen the page on narrow screens.
 
 = 1.1.0 =
 * The 404 log shows URLs with non-ASCII characters decoded (for example /café-menu instead of /caf%C3%A9-menu).

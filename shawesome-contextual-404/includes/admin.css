@@ -20,6 +20,7 @@
 .sc404-section-head { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; margin: 16px 0; }
 .sc404-section-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .sc404-section-head p { margin: 4px 0 0; color: #646970; }
+.sc404-month-form { display: flex; gap: 6px; align-items: center; }
 
 /* Pills in the list of 404 pages */
 .sc404-pill { display: inline-block; margin: 0 4px 4px 0; padding: 2px 9px; border-radius: 10px; background: #f0f6fc; color: #135e96; font-size: 12px; white-space: nowrap; }
@@ -86,16 +87,35 @@
 .sc404-swatch { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
 .sc404-swatch--dot { margin-right: 6px; border-radius: 50%; width: 8px; height: 8px; }
 .sc404-num { font-variant-numeric: tabular-nums; }
-.sc404-table-wrap { overflow-x: auto; }
+.sc404-table-wrap { position: relative; overflow-x: auto; }
 .sc404-urls { width: 100%; min-width: 560px; border-collapse: collapse; }
 .sc404-urls th, .sc404-urls td { padding: 8px 18px; text-align: left; border-bottom: 1px solid #f0f0f1; }
 .sc404-urls th:nth-child(2) { width: 22%; }
 .sc404-urls th:nth-child(3), .sc404-urls td.sc404-num { width: 80px; text-align: right; }
-.sc404-urls thead td { width: 130px; }
+.sc404-urls th:last-child { width: 130px; }
 .sc404-urls th a { display: inline-flex; gap: 2px; align-items: center; text-decoration: none; }
 .sc404-urls th.sorted a { color: #1d2327; }
 .sc404-url { max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc404-url code { background: none; padding: 0; font-family: Consolas, Monaco, monospace; }
+
+/* Network log */
+.sc404-network-urls th:nth-child(2), .sc404-network-urls th:nth-child(3) { width: 18%; text-align: left; }
+.sc404-network-urls th:nth-child(4), .sc404-sites th:nth-child(2) { width: 80px; text-align: right; }
+.sc404-sites th:nth-child(3) { width: 30%; text-align: left; }
+.sc404-sites .sc404-bar { height: 8px; }
+
+/* Network dashboard widget */
+#shawesome_c404_network_statistics .sc404-widget-title { margin: 16px 0 4px; font-size: 13px; font-weight: 600; }
+.sc404-widget-sites { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.sc404-widget-sites th, .sc404-widget-sites td { padding: 6px 0; text-align: left; border-bottom: 1px solid #f0f0f1; }
+.sc404-widget-sites th:nth-child(2) { width: 30%; }
+.sc404-widget-sites th:nth-child(3), .sc404-widget-sites .sc404-num { width: 56px; text-align: right; }
+.sc404-widget-sites td:nth-child(2) { padding-left: 12px; }
+.sc404-widget-sites .sc404-url { white-space: nowrap; }
+.sc404-widget-sites .sc404-url code { display: block; overflow: hidden; text-overflow: ellipsis; color: #646970; font-size: 12px; }
+.sc404-widget-sites .sc404-bar { height: 8px; }
+.sc404-widget-more { color: #646970; }
+
 .sc404-button-danger.button { color: #b32d2e; border-color: #b32d2e; }
 .sc404-button-danger.button:hover, .sc404-button-danger.button:focus { color: #8a2424; border-color: #8a2424; background: #fcf0f1; }
 
@@ -104,3 +124,30 @@
 	.sc404-pattern, .sc404-rule select, .sc404-rule__actions { grid-column: 2 / -1; }
 	.sc404-icon.button { width: 40px; height: 40px; }
 }
+
+/* FAQ */
+.sc404-faq { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; margin-top: 24px; }
+.sc404-faq__groups { display: flex; flex-direction: column; gap: 28px; }
+.sc404-faq__group { display: flex; flex-direction: column; gap: 8px; }
+.sc404-faq__group header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
+.sc404-faq__group h2 { margin: 0; font-size: 15px; font-weight: 600; color: #1d2327; }
+.sc404-faq__group header span { font-size: 13px; color: #646970; }
+.sc404-faq__item { background: #fff; border: 1px solid #dcdcde; border-radius: 4px; transition: border-color .15s; }
+.sc404-faq__item[open] { border-color: #2271b1; }
+.sc404-faq__item summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
+.sc404-faq__item summary::-webkit-details-marker { display: none; }
+.sc404-faq__item summary:focus-visible { box-shadow: 0 0 0 2px #2271b1; outline: 2px solid transparent; border-radius: 4px; }
+.sc404-faq__icon { width: 22px; height: 22px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; background: #f0f0f1; color: #50575e; }
+.sc404-faq__icon::before { content: "+"; }
+.sc404-faq__item[open] .sc404-faq__icon { background: #2271b1; color: #fff; }
+.sc404-faq__item[open] .sc404-faq__icon::before { content: "\2212"; }
+.sc404-faq__q { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.4; color: #1d2327; }
+.sc404-faq__body { padding: 0 16px 16px 50px; display: flex; flex-direction: column; gap: 12px; }
+.sc404-faq__body p, .sc404-faq__body li { margin: 0; font-size: 14px; line-height: 1.65; color: #3c434a; text-wrap: pretty; }
+.sc404-faq__body ol { margin: 0 0 0 20px; }
+.sc404-faq__body a { font-size: 13px; align-self: flex-start; }
+.sc404-faq__help { background: #fff; border: 1px solid #c3c4c7; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.sc404-faq__help h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.sc404-faq__help p { margin: 0; font-size: 13px; line-height: 1.6; color: #50575e; }
+.sc404-faq__help .button { text-align: center; }
+@media screen and (max-width: 960px) { .sc404-faq { grid-template-columns: minmax(0, 1fr); } }
