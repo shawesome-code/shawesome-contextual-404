@@ -3,7 +3,7 @@
  * Plugin Name:         shawesome Contextual 404 – Different 404 Pages by Post Type and URL
  * Plugin URI:          https://github.com/shawesome-code/shawesome-contextual-404
  * Description:         Shows a different 404 page depending on the requested URL: by post type, by taxonomy or by your own path rules. 404 pages are edited with the block editor or Elementor.
- * Version:             1.2.0
+ * Version:             1.2.2
  * Requires at least:   6.4
  * Requires PHP:        7.4
  * Author:              shawesome
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SHAWESOME_C404_VERSION', '1.2.0' );
+define( 'SHAWESOME_C404_VERSION', '1.2.2' );
 define( 'SHAWESOME_C404_OPTION', 'shawesome_c404_settings' );
 define( 'SHAWESOME_C404_POST_TYPE', 'shawesome_404' );
 define( 'SHAWESOME_C404_DB_VERSION', '1' );

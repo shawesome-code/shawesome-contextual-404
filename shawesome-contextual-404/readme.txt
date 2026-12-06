@@ -4,7 +4,7 @@ Tags: 404, error page, post type, not found, multilingual
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,13 @@ The settings, all 404 pages and the statistics are deleted.
 10. Front end: the 404 page for pages.
 
 == Changelog ==
+
+= 1.2.2 =
+* Redirect plugins see the 404 error before the 404 page is shown: their 404 logs and redirects that only apply to 404 errors work again (e.g. Redirection).
+* A notice in Settings when another plugin redirects every 404 error, so that the 404 pages are never shown.
+* The 404 pages are no longer listed in the sitemap of All in One SEO.
+* With Rank Math SEO, the 404 page has a single robots meta tag.
+* FAQ: how the plugin works with redirect and SEO plugins.
 
 = 1.2.0 =
 * Network log: in a multisite network, activated for the network, the network admin shows the 404 errors of all sites together.
