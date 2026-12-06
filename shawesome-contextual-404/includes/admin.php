@@ -87,7 +87,7 @@ function shawesome_c404_enqueue_assets() {
 	wp_enqueue_style( 'shawesome-c404-admin', plugins_url( 'includes/admin.css', $file ), array(), SHAWESOME_C404_VERSION );
 
 	if ( $is_page ) {
-		wp_enqueue_script( 'shawesome-c404-admin', plugins_url( 'includes/admin.js', $file ), array( 'jquery', 'jquery-ui-sortable' ), SHAWESOME_C404_VERSION, true );
+		wp_enqueue_script( 'shawesome-c404-admin', plugins_url( 'includes/admin.js', $file ), array( 'jquery', 'jquery-ui-sortable', 'wp-a11y' ), SHAWESOME_C404_VERSION, true );
 	}
 }
 add_action( 'admin_enqueue_scripts', 'shawesome_c404_enqueue_assets' );
@@ -859,10 +859,11 @@ function shawesome_c404_render_path_rule( $key, $rule, $pages ) {
 		</fieldset>
 		<span class="sc404-pattern">
 			<span class="sc404-pattern__slash" aria-hidden="true">/</span>
-			<input type="text" class="code" name="<?php echo esc_attr( $name ); ?>[pattern]" value="<?php echo esc_attr( $rule['pattern'] ); ?>" placeholder="<?php echo esc_attr( $is_regex ? '^/(sale|offers)/' : 'shop/sale' ); ?>" aria-label="<?php esc_attr_e( 'Pattern', 'shawesome-contextual-404' ); ?>">
+			<input type="text" class="code" name="<?php echo esc_attr( $name ); ?>[pattern]" value="<?php echo esc_attr( $rule['pattern'] ); ?>" placeholder="<?php echo esc_attr( $is_regex ? '^/(sale|offers)/' : 'shop/sale' ); ?>" aria-label="<?php esc_attr_e( 'Pattern', 'shawesome-contextual-404' ); ?>" aria-invalid="false">
 		</span>
 		<?php shawesome_c404_render_select( $name . '[page]', (int) $rule['page'], $pages, __( 'Select page…', 'shawesome-contextual-404' ), __( '404 page', 'shawesome-contextual-404' ) ); ?>
 		<?php shawesome_c404_render_rule_actions(); ?>
+		<span class="sc404-rule__error" id="<?php echo esc_attr( 'sc404-paths-error-' . $key ); ?>" hidden><?php esc_html_e( 'Invalid regular expression.', 'shawesome-contextual-404' ); ?></span>
 	</li>
 	<?php
 }
@@ -887,10 +888,11 @@ function shawesome_c404_render_term_rule( $key, $rule, $pages, $taxonomies ) {
 			<?php endforeach; ?>
 		</select>
 		<span class="sc404-pattern">
-			<input type="text" class="code" name="<?php echo esc_attr( $name ); ?>[slug]" value="<?php echo esc_attr( $term instanceof WP_Term ? $term->slug : '' ); ?>" placeholder="mugs" aria-label="<?php esc_attr_e( 'Slug of the term', 'shawesome-contextual-404' ); ?>">
+			<input type="text" class="code" name="<?php echo esc_attr( $name ); ?>[slug]" value="<?php echo esc_attr( $term instanceof WP_Term ? $term->slug : '' ); ?>" placeholder="mugs" aria-label="<?php esc_attr_e( 'Slug of the term', 'shawesome-contextual-404' ); ?>" aria-invalid="false">
 		</span>
 		<?php shawesome_c404_render_select( $name . '[page]', (int) $rule['page'], $pages, __( 'Select page…', 'shawesome-contextual-404' ), __( '404 page', 'shawesome-contextual-404' ) ); ?>
 		<?php shawesome_c404_render_rule_actions(); ?>
+		<span class="sc404-rule__error" id="<?php echo esc_attr( 'sc404-terms-error-' . $key ); ?>" hidden><?php esc_html_e( 'Unknown term in this taxonomy.', 'shawesome-contextual-404' ); ?></span>
 	</li>
 	<?php
 }
@@ -1068,7 +1070,7 @@ function shawesome_c404_render_settings( $saved ) {
 		</p></div>
 	<?php endif; ?>
 
-	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=shawesome_c404_save' ) ); ?>" id="sc404-settings" autocomplete="off" data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-prefill-rule="<?php echo esc_attr( $prefill_rule ); ?>">
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=shawesome_c404_save' ) ); ?>" id="sc404-settings" autocomplete="off" data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-prefill-rule="<?php echo esc_attr( $prefill_rule ); ?>" data-moved="<?php /* translators: 1: new position of a rule, 2: number of rules */ echo esc_attr( __( 'Rule moved to position %1$s of %2$s.', 'shawesome-contextual-404' ) ); ?>">
 		<?php wp_nonce_field( 'shawesome_c404_save' ); ?>
 
 		<section class="sc404-card">

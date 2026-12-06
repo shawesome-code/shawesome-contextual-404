@@ -68,7 +68,7 @@ msgid "Settings"
 msgstr ""
 
 #: includes/admin.php:162
-#: includes/admin.php:1237
+#: includes/admin.php:1239
 #: includes/network.php:216
 #: includes/statistics.php:306
 msgid "404 Log"
@@ -85,7 +85,7 @@ msgid "Your own content, shown instead of the 404 page of the theme. Where it ap
 msgstr ""
 
 #: includes/admin.php:252
-#: includes/admin.php:1080
+#: includes/admin.php:1082
 #: includes/statistics.php:48
 msgid "Default"
 msgstr ""
@@ -274,7 +274,7 @@ msgid "Sorry, you are not allowed to manage options for this site."
 msgstr ""
 
 #: includes/admin.php:768
-#: includes/admin.php:1083
+#: includes/admin.php:1085
 msgid "Theme 404 page"
 msgstr ""
 
@@ -301,228 +301,242 @@ msgid "Pattern"
 msgstr ""
 
 #: includes/admin.php:864
-#: includes/admin.php:892
+#: includes/admin.php:893
 msgid "Select page…"
 msgstr ""
 
 #: includes/admin.php:864
-#: includes/admin.php:892
+#: includes/admin.php:893
 msgid "404 page"
 msgstr ""
 
-#: includes/admin.php:884
+#: includes/admin.php:866
+msgid "Invalid regular expression."
+msgstr ""
+
+#: includes/admin.php:885
 msgid "Taxonomy"
 msgstr ""
 
-#: includes/admin.php:890
+#: includes/admin.php:891
 msgid "Slug of the term"
 msgstr ""
 
-#: includes/admin.php:903
+#: includes/admin.php:895
+msgid "Unknown term in this taxonomy."
+msgstr ""
+
+#: includes/admin.php:905
 msgid "Drag to sort"
 msgstr ""
 
-#: includes/admin.php:914
+#: includes/admin.php:916
 msgid "Move up"
 msgstr ""
 
-#: includes/admin.php:915
+#: includes/admin.php:917
 msgid "Move down"
 msgstr ""
 
-#: includes/admin.php:916
+#: includes/admin.php:918
 msgid "Remove"
 msgstr ""
 
-#: includes/admin.php:939
+#: includes/admin.php:941
 msgid "Settings saved."
 msgstr ""
 
-#: includes/admin.php:940
+#: includes/admin.php:942
 msgid "Settings saved. Rules with an invalid regular expression, an unknown term or without a 404 page were removed."
 msgstr ""
 
-#: includes/admin.php:941
+#: includes/admin.php:943
 msgid "Statistics deleted."
 msgstr ""
 
-#: includes/admin.php:942
+#: includes/admin.php:944
 msgid "Remembered deleted posts deleted."
 msgstr ""
 
-#: includes/admin.php:1018
+#: includes/admin.php:1020
 msgid "Categories, tags, date archives and post URLs the permalink structure identifies, e.g. /2026/10/xyz."
 msgstr ""
 
-#: includes/admin.php:1019
+#: includes/admin.php:1021
 msgid "URLs below an existing page, e.g. /about/xyz."
 msgstr ""
 
 #. translators: 1: taxonomy, e.g. Categories, 2: post type, e.g. Posts
-#: includes/admin.php:1043
+#: includes/admin.php:1045
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: URL that 404 errors are redirected to.
-#: includes/admin.php:1059
+#: includes/admin.php:1061
 #, php-format
 msgid "Another plugin redirects 404 errors to %s. Your 404 pages are not shown and the errors are not counted."
 msgstr ""
 
-#: includes/admin.php:1067
+#: includes/admin.php:1069
 msgid "Create your first 404 page"
 msgstr ""
 
-#: includes/admin.php:1075
+#. translators: 1: new position of a rule, 2: number of rules
+#: includes/admin.php:1073
+#, php-format
+msgid "Rule moved to position %1$s of %2$s."
+msgstr ""
+
+#: includes/admin.php:1077
 msgid "1 · By post type"
 msgstr ""
 
-#: includes/admin.php:1075
+#: includes/admin.php:1077
 msgid "Applies to URLs below the URL prefix, the archive and the taxonomies of a post type. A taxonomy can have a 404 page of its own for its archives."
 msgstr ""
 
-#: includes/admin.php:1081
+#: includes/admin.php:1083
 msgid "Everything that cannot be assigned to a post type – with the permalink structure /%postname%/ e.g. /xyz."
 msgstr ""
 
 #. translators: %s: URL prefix of the post type, e.g. events.
-#: includes/admin.php:1094
+#: includes/admin.php:1096
 #, php-format
 msgid "URLs below the URL prefix, the archive and the taxonomies, e.g. /%s/xyz."
 msgstr ""
 
-#: includes/admin.php:1096
+#: includes/admin.php:1098
 msgid "URLs below the URL prefix, the archive and the taxonomies."
 msgstr ""
 
-#: includes/admin.php:1105
+#: includes/admin.php:1107
 msgid "Same as “Default”"
 msgstr ""
 
 #. translators: %s: URL prefix of the taxonomy, e.g. category.
-#: includes/admin.php:1113
+#: includes/admin.php:1115
 #, php-format
 msgid "Archives, e.g. /%s/xyz."
 msgstr ""
 
 #. translators: %s: URL prefix of the taxonomy, e.g. category.
-#: includes/admin.php:1113
+#: includes/admin.php:1115
 msgid "Archives."
 msgstr ""
 
 #. translators: %s: list of post types, e.g. Events
-#: includes/admin.php:1116
+#: includes/admin.php:1118
 #, php-format
 msgid "Also used by %s."
 msgstr ""
 
 #. translators: %s: post type, e.g. Products
-#: includes/admin.php:1126
+#: includes/admin.php:1128
 #, php-format
 msgid "Same as “%s”"
 msgstr ""
 
-#: includes/admin.php:1140
+#: includes/admin.php:1142
 msgid "2 · By term"
 msgstr ""
 
-#: includes/admin.php:1141
+#: includes/admin.php:1143
 msgid "Take precedence over taxonomies and post types. A rule applies to the archive of the term and its children, to URLs that contain the term, e.g. /shop/mugs/xyz, and to remembered posts of the term. Checked from top to bottom – the first match wins."
 msgstr ""
 
-#: includes/admin.php:1143
-#: includes/admin.php:1175
+#: includes/admin.php:1145
+#: includes/admin.php:1177
 msgid "+ Add rule"
 msgstr ""
 
 #. translators: 1: example slug of a term, 2: example URL
-#: includes/admin.php:1151
+#: includes/admin.php:1153
 #, php-format
 msgid "No rules yet. Example: the product category %1$s also applies to %2$s."
 msgstr ""
 
-#: includes/admin.php:1172
+#: includes/admin.php:1174
 msgid "3 · Path rules"
 msgstr ""
 
-#: includes/admin.php:1173
+#: includes/admin.php:1175
 msgid "Take precedence over all other settings. Checked from top to bottom – the first match wins. The language prefix is not part of the path."
 msgstr ""
 
 #. translators: 1: example prefix, 2: example path, 3: example regular expression
-#: includes/admin.php:1183
+#: includes/admin.php:1185
 #, php-format
 msgid "No rules yet. Example: the prefix %1$s matches %2$s and everything below it; the regular expression %3$s is entered without delimiters and ignores case."
 msgstr ""
 
-#: includes/admin.php:1201
+#: includes/admin.php:1203
 msgid "Test URL"
 msgstr ""
 
-#: includes/admin.php:1208
+#: includes/admin.php:1210
 msgid "4 · Deleted posts"
 msgstr ""
 
-#: includes/admin.php:1210
+#: includes/admin.php:1212
 msgid "Remember the terms of deleted posts"
 msgstr ""
 
-#: includes/admin.php:1211
+#: includes/admin.php:1213
 msgid "The URL of a deleted post then gets the 404 page of its terms and post type. Stores a hash of the slug, the post type, the term IDs and the date of published posts deleted from now on. Posts in the trash, drafts and private posts are recognized without stored data. Turning it off deletes the stored data."
 msgstr ""
 
-#: includes/admin.php:1212
+#: includes/admin.php:1214
 msgid "Forget deleted posts after 12 months"
 msgstr ""
 
 #. translators: %s: number of remembered deleted posts
-#: includes/admin.php:1218
+#: includes/admin.php:1220
 #, php-format
 msgid "%s deleted post remembered."
 msgid_plural "%s deleted posts remembered."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin.php:1221
+#: includes/admin.php:1223
 msgid "Delete the remembered deleted posts? This cannot be undone."
 msgstr ""
 
-#: includes/admin.php:1221
+#: includes/admin.php:1223
 msgid "Delete stored data"
 msgstr ""
 
-#: includes/admin.php:1229
+#: includes/admin.php:1231
 msgid "5 · Statistics"
 msgstr ""
 
-#: includes/admin.php:1231
+#: includes/admin.php:1233
 msgid "Count 404 errors"
 msgstr ""
 
 #. translators: %s: link to the tab 404 Log
-#: includes/admin.php:1236
+#: includes/admin.php:1238
 #, php-format
 msgid "Stores URL and category per month for the %s. No IP addresses."
 msgstr ""
 
-#: includes/admin.php:1245
+#: includes/admin.php:1247
 msgid "Unsaved changes"
 msgstr ""
 
-#: includes/admin.php:1245
+#: includes/admin.php:1247
 msgid "Saved"
 msgstr ""
 
-#: includes/admin.php:1245
+#: includes/admin.php:1247
 msgid "No changes"
 msgstr ""
 
-#: includes/admin.php:1246
+#: includes/admin.php:1248
 msgid "Discard"
 msgstr ""
 
-#: includes/admin.php:1247
+#: includes/admin.php:1249
 msgid "Save Changes"
 msgstr ""
 

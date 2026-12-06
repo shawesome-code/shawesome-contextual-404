@@ -91,11 +91,45 @@ jQuery( function ( $ ) {
 					var invalid = response.data.invalid[ $( this ).data( 'name' ) ] || [];
 
 					$( this ).children().each( function () {
-						$( this ).toggleClass( 'is-invalid', -1 !== invalid.indexOf( String( $( this ).data( 'key' ) ) ) );
+						markInvalid( $( this ), -1 !== invalid.indexOf( String( $( this ).data( 'key' ) ) ) );
 					} );
 				} );
 			} );
 		}, 300 );
+	}
+
+	/**
+	 * Mark a rule as invalid: color, message linked to its field, and an
+	 * announcement when the rule becomes invalid.
+	 *
+	 * @param {jQuery}  $row    Rule.
+	 * @param {boolean} invalid Whether the rule is invalid.
+	 */
+	function markInvalid( $row, invalid ) {
+		var $error = $row.find( '.sc404-rule__error' );
+		var $field = $row.find( 'input.code' );
+
+		if ( invalid && ! $row.hasClass( 'is-invalid' ) ) {
+			wp.a11y.speak( $error.text() );
+		}
+
+		$row.toggleClass( 'is-invalid', invalid );
+		$error.prop( 'hidden', ! invalid );
+		$field.attr( 'aria-invalid', String( invalid ) );
+		if ( invalid ) {
+			$field.attr( 'aria-describedby', $error.attr( 'id' ) );
+		} else {
+			$field.removeAttr( 'aria-describedby' );
+		}
+	}
+
+	/**
+	 * Announce the new position of a moved rule.
+	 *
+	 * @param {jQuery} $row Moved rule.
+	 */
+	function announcePosition( $row ) {
+		wp.a11y.speak( String( $form.data( 'moved' ) ).replace( '%1$s', $row.index() + 1 ).replace( '%2$s', $row.siblings().length + 1 ) );
 	}
 
 	/**
@@ -155,6 +189,7 @@ jQuery( function ( $ ) {
 		refresh();
 		test();
 		focusArrow( $row, $( this ) );
+		announcePosition( $row );
 	} );
 
 	$lists.on( 'change', 'input[type="radio"]', function () {

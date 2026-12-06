@@ -51,6 +51,7 @@
 .sc404-rule { display: grid; grid-template-columns: 20px 28px 150px minmax(0, 1fr) minmax(160px, 220px) auto; gap: 10px; align-items: center; margin: 0; padding: 8px 18px; border-bottom: 1px solid #f0f0f1; background: #fff; counter-increment: sc404-rule; }
 .sc404-rule--term { grid-template-columns: 20px 28px minmax(150px, 240px) minmax(0, 1fr) minmax(160px, 220px) auto; }
 .sc404-rule.is-invalid { background: #fcf0f1; }
+.sc404-rule__error { grid-column: 3 / -1; color: #b32d2e; font-size: 12px; }
 .sc404-rule.ui-sortable-helper { box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 .sc404-handle { color: #8c8f94; cursor: move; }
 .sc404-rule__number::before { content: counter(sc404-rule); color: #646970; font-variant-numeric: tabular-nums; }
@@ -131,7 +132,7 @@
 @media screen and (max-width: 782px) {
 	.sc404-type-group { grid-template-columns: minmax(0, 1fr); }
 	.sc404-rule { grid-template-columns: 20px 20px minmax(0, 1fr); }
-	.sc404-pattern, .sc404-rule select, .sc404-rule__actions { grid-column: 2 / -1; }
+	.sc404-pattern, .sc404-rule select, .sc404-rule__actions, .sc404-rule__error { grid-column: 2 / -1; }
 	.sc404-icon.button { width: 40px; height: 40px; }
 }
 
