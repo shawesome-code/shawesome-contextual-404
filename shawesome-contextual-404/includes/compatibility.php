@@ -1,7 +1,7 @@
 <?php
 /**
  * Multilingual plugins: Polylang and WPML. WPML reads the post type from
- * wpml-config.xml. Elementor.
+ * wpml-config.xml. Elementor. All in One SEO.
  *
  * @package Shawesome_Contextual_404
  */
@@ -125,3 +125,25 @@ function shawesome_c404_elementor_enqueue_styles() {
 		add_action( 'wp_enqueue_scripts', array( \Elementor\Plugin::$instance->frontend, 'enqueue_styles' ), \Elementor\Frontend::ENQUEUED_STYLES_PRIORITY );
 	}
 }
+
+/**
+ * Keep the 404 pages out of the sitemap of All in One SEO, which takes every
+ * viewable post type.
+ *
+ * @param int[] $ids Excluded post IDs.
+ * @return int[]
+ */
+function shawesome_c404_aioseo_sitemap_exclude_posts( $ids ) {
+	$pages = get_posts(
+		array(
+			'post_type'   => SHAWESOME_C404_POST_TYPE,
+			'post_status' => 'any',
+			'numberposts' => -1,
+			'fields'      => 'ids',
+			'lang'        => '', // Polylang: all languages.
+		)
+	);
+
+	return array_merge( (array) $ids, $pages );
+}
+add_filter( 'aioseo_sitemap_exclude_posts', 'shawesome_c404_aioseo_sitemap_exclude_posts' );
