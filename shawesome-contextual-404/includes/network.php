@@ -23,19 +23,11 @@ function shawesome_c404_is_network_active() {
 }
 
 /**
- * Add the network log to the "shawesome" menu of the network admin, created
- * here unless another shawesome plugin already added it.
+ * Add the network log to the shared "shawesome" menu of the network admin.
  */
 function shawesome_c404_network_admin_menu() {
-	global $admin_page_hooks;
-
 	if ( ! shawesome_c404_is_network_active() ) {
 		return;
-	}
-
-	$own_menu = empty( $admin_page_hooks['shawesome'] );
-	if ( $own_menu ) {
-		add_menu_page( 'shawesome', 'shawesome', 'manage_network_options', 'shawesome', '__return_null', shawesome_c404_menu_icon(), 30 );
 	}
 
 	add_submenu_page(
@@ -46,11 +38,6 @@ function shawesome_c404_network_admin_menu() {
 		'shawesome-c404-network',
 		'shawesome_c404_render_network_page'
 	);
-
-	// WordPress repeats a new menu as its first entry; the menu has no page of its own.
-	if ( $own_menu ) {
-		remove_submenu_page( 'shawesome', 'shawesome' );
-	}
 }
 add_action( 'network_admin_menu', 'shawesome_c404_network_admin_menu' );
 

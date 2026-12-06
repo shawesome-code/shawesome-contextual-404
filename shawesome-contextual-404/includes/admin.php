@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/statistics.php';
+require_once __DIR__ . '/shawesome-wordpress-admin/loader.php';
 
 if ( is_multisite() ) {
 	require_once __DIR__ . '/network.php';
@@ -28,31 +29,10 @@ function shawesome_c404_page_url( $args = array() ) {
 }
 
 /**
- * The shawesome mark as a data URI for the menu. WordPress repaints it to
- * match the admin color scheme.
- *
- * @return string
- */
-function shawesome_c404_menu_icon() {
-	$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="#a7aaad"><rect x="5" y="5" width="17" height="17" rx="4.5"/><rect x="26" y="5" width="17" height="17" rx="4.5"/><rect x="5" y="26" width="17" height="17" rx="4.5"/><rect x="28.5" y="28.5" width="17" height="17" rx="4.5"/></g></svg>';
-
-	return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
-}
-
-/**
- * Add the settings page to the "shawesome" menu. The menu is created here
- * unless another shawesome plugin already added it (same slug, so all
- * shawesome plugins share it). The list of 404 pages has no menu item of its
- * own, it is reached by a tab.
+ * Add the settings page to the shared "shawesome" menu. The list of 404 pages
+ * has no menu item of its own, it is reached by a tab.
  */
 function shawesome_c404_admin_menu() {
-	global $admin_page_hooks;
-
-	$own_menu = empty( $admin_page_hooks['shawesome'] );
-	if ( $own_menu ) {
-		add_menu_page( 'shawesome', 'shawesome', 'manage_options', 'shawesome', '__return_null', shawesome_c404_menu_icon(), 81 );
-	}
-
 	add_submenu_page(
 		'shawesome',
 		__( 'Contextual 404', 'shawesome-contextual-404' ),
@@ -61,11 +41,6 @@ function shawesome_c404_admin_menu() {
 		'shawesome-c404',
 		'shawesome_c404_render_page'
 	);
-
-	// WordPress repeats a new menu as its first entry; the menu has no page of its own.
-	if ( $own_menu ) {
-		remove_submenu_page( 'shawesome', 'shawesome' );
-	}
 }
 add_action( 'admin_menu', 'shawesome_c404_admin_menu' );
 
@@ -548,27 +523,90 @@ function shawesome_c404_action_links( $links ) {
 add_filter( 'plugin_action_links_' . plugin_basename( dirname( __DIR__ ) . '/shawesome-contextual-404.php' ), 'shawesome_c404_action_links' );
 
 /**
- * Link the WordPress.org page and the reviews in the plugin row. Skipped if
- * another plugin loaded shawesome-wordpress-admin, which adds these links for
- * all shawesome plugins.
+ * Link the plugin on the start page of the shared admin to its page: the
+ * network log in the network admin, the settings page elsewhere.
  *
- * @param string[] $meta Row meta links.
- * @param string   $file Plugin file.
- * @param array    $data Plugin data.
- * @return string[]
+ * @param array<string, string> $pages Plugin file => page slug.
+ * @return array<string, string>
  */
-function shawesome_c404_row_meta( $meta, $file, $data ) {
-	if ( empty( $data['slug'] ) || plugin_basename( dirname( __DIR__ ) . '/shawesome-contextual-404.php' ) !== $file || function_exists( 'shawesome_admin_plugin_row_meta' ) ) {
-		return $meta;
+function shawesome_c404_admin_pages( $pages ) {
+	$pages[ plugin_basename( dirname( __DIR__ ) . '/shawesome-contextual-404.php' ) ] = is_network_admin() ? 'shawesome-c404-network' : 'shawesome-c404';
+
+	return $pages;
+}
+add_filter( 'shawesome_admin_pages', 'shawesome_c404_admin_pages' );
+
+/**
+ * Facts and warnings on the card of the plugin on the start page of the
+ * shared admin: the default 404 page, the assignments and the 404 errors of
+ * this month. Only in the admin of a site; the network admin would need a
+ * query per site.
+ *
+ * @param array<string, array> $cards Plugin file => facts and warnings.
+ * @return array<string, array>
+ */
+function shawesome_c404_admin_status( $cards ) {
+	if ( is_network_admin() ) {
+		return $cards;
 	}
 
-	$url    = 'https://wordpress.org/plugins/' . $data['slug'] . '/';
-	$meta[] = '<a href="' . esc_url( $url ) . '" target="_blank">' . esc_html__( 'WordPress.org Plugin Page &#187;', 'shawesome-contextual-404' ) . '</a>';
-	$meta[] = '<a href="' . esc_url( $url . '#reviews' ) . '" target="_blank">' . esc_html__( 'Reviews', 'shawesome-contextual-404' ) . '</a>';
+	$settings = shawesome_c404_get_settings();
+	$facts    = array();
+	$warnings = array();
 
-	return $meta;
+	$facts[] = array(
+		__( 'Default', 'shawesome-contextual-404' ),
+		$settings['fallback'] ? get_the_title( $settings['fallback'] ) : __( 'Theme 404 page', 'shawesome-contextual-404' ),
+	);
+
+	$rules = array();
+	$count = count( $settings['post_types'] );
+	if ( $count ) {
+		/* translators: %d: number of post types with their own 404 page */
+		$rules[] = sprintf( _n( '%d post type', '%d post types', $count, 'shawesome-contextual-404' ), $count );
+	}
+	$count = count( $settings['taxonomies'] );
+	if ( $count ) {
+		/* translators: %d: number of taxonomies with their own 404 page */
+		$rules[] = sprintf( _n( '%d taxonomy', '%d taxonomies', $count, 'shawesome-contextual-404' ), $count );
+	}
+	$count = count( $settings['paths'] );
+	if ( $count ) {
+		/* translators: %d: number of path rules */
+		$rules[] = sprintf( _n( '%d path rule', '%d path rules', $count, 'shawesome-contextual-404' ), $count );
+	}
+	$count = count( $settings['terms'] );
+	if ( $count ) {
+		/* translators: %d: number of term rules */
+		$rules[] = sprintf( _n( '%d term rule', '%d term rules', $count, 'shawesome-contextual-404' ), $count );
+	}
+	if ( $rules ) {
+		$facts[] = array( __( 'Rules', 'shawesome-contextual-404' ), implode( ', ', $rules ) );
+	}
+
+	if ( $settings['logging'] ) {
+		$hits    = array_sum( wp_list_pluck( shawesome_c404_get_categories( (int) key( shawesome_c404_months() ) ), 'hits' ) );
+		$facts[] = array( __( 'This month', 'shawesome-contextual-404' ), number_format_i18n( $hits ) . ' ' . __( '404 errors', 'shawesome-contextual-404' ) );
+	} else {
+		$facts[] = array( __( '404 Log', 'shawesome-contextual-404' ), __( 'Off', 'shawesome-contextual-404' ) );
+	}
+
+	$redirect_target = shawesome_c404_redirect_target();
+	if ( $redirect_target ) {
+		/* translators: %s: URL that 404 errors are redirected to. */
+		$warnings[] = array( sprintf( __( 'Another plugin redirects 404 errors to %s.', 'shawesome-contextual-404' ), $redirect_target ), __( 'Settings', 'shawesome-contextual-404' ), shawesome_c404_page_url() );
+	} elseif ( ! $settings['fallback'] && ! $rules ) {
+		$warnings[] = array( __( 'No 404 page assigned yet.', 'shawesome-contextual-404' ), __( 'Set up', 'shawesome-contextual-404' ), shawesome_c404_page_url() );
+	}
+
+	$cards[ plugin_basename( dirname( __DIR__ ) . '/shawesome-contextual-404.php' ) ] = array(
+		'facts'    => $facts,
+		'warnings' => $warnings,
+	);
+
+	return $cards;
 }
-add_filter( 'plugin_row_meta', 'shawesome_c404_row_meta', 10, 3 );
+add_filter( 'shawesome_admin_status', 'shawesome_c404_admin_status' );
 
 /**
  * Sanitize a posted path rule.

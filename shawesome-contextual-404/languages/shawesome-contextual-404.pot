@@ -15,10 +15,9 @@ msgstr ""
 "X-Generator: \n"
 "X-Domain: shawesome-contextual-404\n"
 
-
 #. Plugin Name of the plugin
 #: shawesome-contextual-404.php
-#: includes/admin.php:147
+#: includes/admin.php:122
 msgid "shawesome Contextual 404 – Different 404 Pages by Post Type and URL"
 msgstr ""
 
@@ -42,616 +41,676 @@ msgstr ""
 msgid "https://shawesome.de/"
 msgstr ""
 
-#: includes/admin.php:58
-#: includes/admin.php:59
-#: includes/admin.php:167
-#: includes/network.php:43
-#: includes/network.php:44
+#: includes/admin.php:38
+#: includes/admin.php:39
+#: includes/admin.php:142
+#: includes/network.php:35
+#: includes/network.php:36
 msgid "Contextual 404"
 msgstr ""
 
 #. translators: %s: version number of the plugin
-#: includes/admin.php:149
+#: includes/admin.php:124
 #, php-format
 msgid "Version %s"
 msgstr ""
 
-#: includes/admin.php:160
+#: includes/admin.php:135
 #: shawesome-contextual-404.php:104
 msgid "404 Pages"
 msgstr ""
 
-#: includes/admin.php:161
-#: includes/admin.php:222
-#: includes/admin.php:544
+#. translators: %s: URL that 404 errors are redirected to.
+#: includes/admin.php:136
+#: includes/admin.php:197
+#: includes/admin.php:519
+#: includes/admin.php:597
 msgid "Settings"
 msgstr ""
 
-#: includes/admin.php:162
-#: includes/admin.php:1268
-#: includes/network.php:216
+#: includes/admin.php:137
+#: includes/admin.php:591
+#: includes/admin.php:1306
+#: includes/network.php:203
 #: includes/statistics.php:306
 msgid "404 Log"
 msgstr ""
 
-#: includes/admin.php:163
+#: includes/admin.php:138
 msgid "FAQ"
 msgstr ""
 
 #. translators: %s: link to the tab Settings
-#: includes/admin.php:221
+#: includes/admin.php:196
 #, php-format
 msgid "Your own content, shown instead of the 404 page of the theme. Where it applies is set under %s."
 msgstr ""
 
-#: includes/admin.php:252
-#: includes/admin.php:1111
+#: includes/admin.php:227
+#: includes/admin.php:558
+#: includes/admin.php:1149
 #: includes/statistics.php:48
 msgid "Default"
 msgstr ""
 
-#: includes/admin.php:278
+#: includes/admin.php:253
 msgid "Used for"
 msgstr ""
 
-#: includes/admin.php:306
+#: includes/admin.php:281
 msgid "Not assigned"
 msgstr ""
 
-#: includes/admin.php:308
+#: includes/admin.php:283
 msgid "assign"
 msgstr ""
 
-#: includes/admin.php:345
+#: includes/admin.php:320
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/admin.php:346
+#: includes/admin.php:321
 msgid "When the wrong 404 page appears"
 msgstr ""
 
-#: includes/admin.php:350
+#: includes/admin.php:325
 msgid "Posts and pages show the same 404 page."
 msgstr ""
 
 #. translators: 1: permalink structure, 2: example permalink structure
-#: includes/admin.php:354
+#: includes/admin.php:329
 #, php-format
 msgid "With the permalink structure %1$s they cannot be told apart, see “Which 404 page does a URL get?”. Use a prefix for posts, e.g. %2$s."
 msgstr ""
 
-#: includes/admin.php:362
+#: includes/admin.php:337
 msgid "A 404 page is not shown."
 msgstr ""
 
-#: includes/admin.php:363
+#: includes/admin.php:338
 msgid "Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence, see “Does it work with redirect plugins?”."
 msgstr ""
 
-#: includes/admin.php:367
+#: includes/admin.php:342
 msgid "A term rule does not apply."
 msgstr ""
 
 #. translators: 1: example URL of a category archive, 2: example product URL with category, 3: product base, 4: example product URL without category
-#: includes/admin.php:371
+#: includes/admin.php:346
 #, php-format
 msgid "A term rule applies when the term is part of the URL, e.g. %1$s, or %2$s with the product base %3$s, or when the requested post is known: in the trash, a draft, private, or deleted while “Remember the terms of deleted posts” was on. A URL such as %4$s does not contain the category."
 msgstr ""
 
-#: includes/admin.php:380
-#: includes/admin.php:412
-#: includes/admin.php:530
+#: includes/admin.php:355
+#: includes/admin.php:387
+#: includes/admin.php:505
 msgid "Test a URL"
 msgstr ""
 
-#: includes/admin.php:386
+#: includes/admin.php:361
 msgid "How it works"
 msgstr ""
 
-#: includes/admin.php:387
+#: includes/admin.php:362
 msgid "The order of the checks"
 msgstr ""
 
-#: includes/admin.php:391
+#: includes/admin.php:366
 msgid "Which 404 page does a URL get?"
 msgstr ""
 
-#: includes/admin.php:393
+#: includes/admin.php:368
 msgid "For a request, the plugin checks in this order:"
 msgstr ""
 
-#: includes/admin.php:395
+#: includes/admin.php:370
 msgid "<strong>Path rules</strong> – a prefix or a regular expression, in the order you entered them."
 msgstr ""
 
-#: includes/admin.php:396
+#: includes/admin.php:371
 msgid "<strong>Term rules</strong> – a term or one of its children in the URL, or the term of a remembered post, in the order you entered them."
 msgstr ""
 
-#: includes/admin.php:397
+#: includes/admin.php:372
 msgid "<strong>Taxonomies</strong> – the archive of a taxonomy with a 404 page of its own."
 msgstr ""
 
-#: includes/admin.php:398
+#: includes/admin.php:373
 msgid "<strong>Query vars</strong> – what the rewrite rules of WordPress recognized: a post type, a taxonomy of a post type, a date, or the post type of a remembered post."
 msgstr ""
 
 #. translators: %s: example URL prefix
-#: includes/admin.php:400
+#: includes/admin.php:375
 #, php-format
 msgid "<strong>URL prefixes</strong> – the rewrite slug or the archive of a post type, e.g. %s."
 msgstr ""
 
-#: includes/admin.php:401
+#: includes/admin.php:376
 msgid "<strong>Parent pages</strong> – URLs below an existing page belong to the post type Pages."
 msgstr ""
 
-#: includes/admin.php:402
+#: includes/admin.php:377
 msgid "<strong>Default</strong> – the page selected as the default, otherwise the 404 page of your theme."
 msgstr ""
 
 #. translators: %s: permalink structure
-#: includes/admin.php:406
+#: includes/admin.php:381
 #, php-format
 msgid "With the permalink structure %s, posts and pages both live in the root. A URL such as /xyz does not reveal what was requested, so the default applies."
 msgstr ""
 
-#: includes/admin.php:417
+#: includes/admin.php:392
 msgid "Which 404 page do deleted posts get?"
 msgstr ""
 
-#: includes/admin.php:418
+#: includes/admin.php:393
 msgid "With “Remember the terms of deleted posts” turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure /%postname%/. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored, no content. They can be deleted in Settings, optionally they are forgotten after 12 months. Turning it off deletes the stored data."
 msgstr ""
 
-#: includes/admin.php:423
+#: includes/admin.php:398
 msgid "Compatibility"
 msgstr ""
 
-#: includes/admin.php:424
+#: includes/admin.php:399
 msgid "Networks, shops, other plugins and removal"
 msgstr ""
 
-#: includes/admin.php:428
+#: includes/admin.php:403
 msgid "Does it work in a multisite network?"
 msgstr ""
 
-#: includes/admin.php:429
+#: includes/admin.php:404
 msgid "Yes. Each site has its own 404 pages, rules and statistics. Activated for the network, the network admin shows a network log of all sites. On uninstall, the data of every site is removed."
 msgstr ""
 
-#: includes/admin.php:433
+#: includes/admin.php:408
 msgid "Does it work with WooCommerce?"
 msgstr ""
 
 #. translators: %s: example product base
-#: includes/admin.php:437
+#: includes/admin.php:412
 #, php-format
 msgid "Yes. Missing products, product categories, tags, brands and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base %s. Each product taxonomy can have a 404 page of its own, and term rules give a product category its own 404 page, also for deleted products of the category. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page."
 msgstr ""
 
-#: includes/admin.php:444
+#: includes/admin.php:419
 msgid "Does it work with custom post types and taxonomies, e.g. from ACF?"
 msgstr ""
 
 #. translators: %s: Advanced Custom Fields, a link to the plugin
-#: includes/admin.php:448
+#: includes/admin.php:423
 #, php-format
 msgid "Yes. Every public post type and taxonomy appears in Settings, whether it is registered in code, with %s or another plugin. Tested with post types and taxonomies of Advanced Custom Fields. Post types and taxonomies that are not public are not listed."
 msgstr ""
 
-#: includes/admin.php:455
+#: includes/admin.php:430
 msgid "Does it work with redirect plugins?"
 msgstr ""
 
 #. translators: 1: Redirection, 2: Rank Math SEO, 3: 404 to 301, each a link to the plugin
-#: includes/admin.php:459
+#: includes/admin.php:434
 #, php-format
 msgid "Yes. Redirects of other plugins take precedence over the 404 pages, and their 404 logs keep working, so an error can appear in both logs. Tested with %1$s, %2$s and %3$s, among others. If a plugin redirects every 404 error, e.g. to the home page, your 404 pages are never shown; “Settings” then usually shows a notice."
 msgstr ""
 
-#: includes/admin.php:468
+#: includes/admin.php:443
 msgid "Does it work with SEO plugins?"
 msgstr ""
 
 #. translators: 1: Yoast SEO, 2: Rank Math SEO, 3: All in One SEO, each a link to the plugin
-#: includes/admin.php:472
+#: includes/admin.php:447
 #, php-format
 msgid "Tested with %1$s, %2$s and %3$s: the 404 pages are not in their sitemaps, and the error page gets their title for a 404 error, noindex and no canonical URL."
 msgstr ""
 
-#: includes/admin.php:481
+#: includes/admin.php:456
 msgid "What happens on uninstall?"
 msgstr ""
 
-#: includes/admin.php:482
+#: includes/admin.php:457
 msgid "The settings, all 404 pages, the statistics and the remembered deleted posts are deleted."
 msgstr ""
 
-#: includes/admin.php:528
+#: includes/admin.php:503
 msgid "Need more help?"
 msgstr ""
 
-#: includes/admin.php:529
+#: includes/admin.php:504
 msgid "The field “Test URL” below the path rules shows which 404 page a URL would get, with the values not yet saved."
 msgstr ""
 
-#: includes/admin.php:531
+#: includes/admin.php:506
 msgid "Support forum"
 msgstr ""
 
-#: includes/admin.php:566
-msgid "WordPress.org Plugin Page &#187;"
-msgstr ""
-
-#: includes/admin.php:567
-msgid "Reviews"
-msgstr ""
-
-#: includes/admin.php:718
-#: includes/admin.php:739
-#: includes/admin.php:763
-msgid "Sorry, you are not allowed to manage options for this site."
-msgstr ""
-
-#: includes/admin.php:797
-#: includes/admin.php:1114
+#: includes/admin.php:559
+#: includes/admin.php:835
+#: includes/admin.php:1152
 msgid "Theme 404 page"
 msgstr ""
 
-#. translators: 1: category such as "Posts" or "Rule: shop", 2: title of the 404 page
+#. translators: %d: number of post types with their own 404 page
+#: includes/admin.php:566
+#, php-format
+msgid "%d post type"
+msgid_plural "%d post types"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of taxonomies with their own 404 page
+#: includes/admin.php:571
+#, php-format
+msgid "%d taxonomy"
+msgid_plural "%d taxonomies"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of path rules
+#: includes/admin.php:576
+#, php-format
+msgid "%d path rule"
+msgid_plural "%d path rules"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of term rules
+#: includes/admin.php:581
+#, php-format
+msgid "%d term rule"
+msgid_plural "%d term rules"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin.php:584
+msgid "Rules"
+msgstr ""
+
+#: includes/admin.php:589
+msgid "This month"
+msgstr ""
+
+#: includes/admin.php:589
+#: includes/statistics.php:133
+msgid "404 errors"
+msgstr ""
+
+#: includes/admin.php:591
+msgid "Off"
+msgstr ""
+
+#. translators: %s: URL that 404 errors are redirected to.
+#: includes/admin.php:597
+#, php-format
+msgid "Another plugin redirects 404 errors to %s."
+msgstr ""
+
+#: includes/admin.php:599
+msgid "No 404 page assigned yet."
+msgstr ""
+
+#: includes/admin.php:599
+msgid "Set up"
+msgstr ""
+
+#: includes/admin.php:756
+#: includes/admin.php:777
 #: includes/admin.php:801
+msgid "Sorry, you are not allowed to manage options for this site."
+msgstr ""
+
+#. translators: 1: category such as "Posts" or "Rule: shop", 2: title of the 404 page
+#: includes/admin.php:839
 #, php-format
 msgid "%1$s → %2$s"
 msgstr ""
 
-#: includes/admin.php:885
+#: includes/admin.php:923
 msgid "Type"
 msgstr ""
 
-#: includes/admin.php:886
+#: includes/admin.php:924
 msgid "Prefix"
 msgstr ""
 
-#: includes/admin.php:887
+#: includes/admin.php:925
 msgid "Regex"
 msgstr ""
 
-#: includes/admin.php:891
+#: includes/admin.php:929
 msgid "Pattern"
 msgstr ""
 
-#: includes/admin.php:893
-#: includes/admin.php:922
+#: includes/admin.php:931
+#: includes/admin.php:960
 msgid "Select page…"
 msgstr ""
 
-#: includes/admin.php:893
-#: includes/admin.php:922
+#: includes/admin.php:931
+#: includes/admin.php:960
 msgid "404 page"
 msgstr ""
 
-#: includes/admin.php:895
+#: includes/admin.php:933
 msgid "Invalid regular expression."
 msgstr ""
 
-#: includes/admin.php:914
+#: includes/admin.php:952
 msgid "Taxonomy"
 msgstr ""
 
-#: includes/admin.php:920
+#: includes/admin.php:958
 msgid "Slug of the term"
 msgstr ""
 
-#: includes/admin.php:924
+#: includes/admin.php:962
 msgid "Unknown term in this taxonomy."
 msgstr ""
 
-#: includes/admin.php:934
+#: includes/admin.php:972
 msgid "Drag to sort"
 msgstr ""
 
-#: includes/admin.php:945
+#: includes/admin.php:983
 msgid "Move up"
 msgstr ""
 
-#: includes/admin.php:946
+#: includes/admin.php:984
 msgid "Move down"
 msgstr ""
 
-#: includes/admin.php:947
+#: includes/admin.php:985
 msgid "Remove"
 msgstr ""
 
-#: includes/admin.php:970
+#: includes/admin.php:1008
 msgid "Settings saved."
 msgstr ""
 
-#: includes/admin.php:971
+#: includes/admin.php:1009
 msgid "Settings saved. Rules with an invalid regular expression, an unknown term or without a 404 page were removed."
 msgstr ""
 
-#: includes/admin.php:972
+#: includes/admin.php:1010
 msgid "Statistics deleted."
 msgstr ""
 
-#: includes/admin.php:973
+#: includes/admin.php:1011
 msgid "Remembered deleted posts deleted."
 msgstr ""
 
-#: includes/admin.php:1049
+#: includes/admin.php:1087
 msgid "Categories, tags, date archives and post URLs the permalink structure identifies, e.g. /2026/10/xyz."
 msgstr ""
 
-#: includes/admin.php:1050
+#: includes/admin.php:1088
 msgid "URLs below an existing page, e.g. /about/xyz."
 msgstr ""
 
 #. translators: 1: taxonomy, e.g. Categories, 2: post type, e.g. Posts
-#: includes/admin.php:1074
+#: includes/admin.php:1112
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
 #. translators: %s: URL that 404 errors are redirected to.
-#: includes/admin.php:1090
+#: includes/admin.php:1128
 #, php-format
 msgid "Another plugin redirects 404 errors to %s. Your 404 pages are not shown and the errors are not counted."
 msgstr ""
 
-#: includes/admin.php:1098
+#: includes/admin.php:1136
 msgid "Create your first 404 page"
 msgstr ""
 
 #. translators: 1: new position of a rule, 2: number of rules
-#: includes/admin.php:1102
+#: includes/admin.php:1140
 #, php-format
 msgid "Rule moved to position %1$s of %2$s."
 msgstr ""
 
-#: includes/admin.php:1106
+#: includes/admin.php:1144
 msgid "1 · By post type"
 msgstr ""
 
-#: includes/admin.php:1106
+#: includes/admin.php:1144
 msgid "Applies to URLs below the URL prefix, the archive and the taxonomies of a post type. A taxonomy can have a 404 page of its own for its archives."
 msgstr ""
 
-#: includes/admin.php:1112
+#: includes/admin.php:1150
 msgid "Everything that cannot be assigned to a post type – with the permalink structure /%postname%/ e.g. /xyz."
 msgstr ""
 
 #. translators: %s: URL prefix of the post type, e.g. events.
-#: includes/admin.php:1125
+#: includes/admin.php:1163
 #, php-format
 msgid "URLs below the URL prefix, the archive and the taxonomies, e.g. /%s/xyz."
 msgstr ""
 
-#: includes/admin.php:1127
+#: includes/admin.php:1165
 msgid "URLs below the URL prefix, the archive and the taxonomies."
 msgstr ""
 
-#: includes/admin.php:1136
+#: includes/admin.php:1174
 msgid "Same as “Default”"
 msgstr ""
 
 #. translators: %s: URL prefix of the taxonomy, e.g. category.
-#: includes/admin.php:1144
+#: includes/admin.php:1182
 #, php-format
 msgid "Archives, e.g. /%s/xyz."
 msgstr ""
 
 #. translators: %s: URL prefix of the taxonomy, e.g. category.
-#: includes/admin.php:1144
+#: includes/admin.php:1182
 msgid "Archives."
 msgstr ""
 
 #. translators: %s: list of post types, e.g. Events
-#: includes/admin.php:1147
+#: includes/admin.php:1185
 #, php-format
 msgid "Also used by %s."
 msgstr ""
 
 #. translators: %s: post type, e.g. Products
-#: includes/admin.php:1157
+#: includes/admin.php:1195
 #, php-format
 msgid "Same as “%s”"
 msgstr ""
 
-#: includes/admin.php:1171
+#: includes/admin.php:1209
 msgid "2 · By term"
 msgstr ""
 
-#: includes/admin.php:1172
+#: includes/admin.php:1210
 msgid "Take precedence over taxonomies and post types. A rule applies to the archive of the term and its children, to URLs that contain the term, e.g. /shop/mugs/xyz, and to remembered posts of the term. Checked from top to bottom – the first match wins."
 msgstr ""
 
-#: includes/admin.php:1174
-#: includes/admin.php:1206
+#: includes/admin.php:1212
+#: includes/admin.php:1244
 msgid "+ Add rule"
 msgstr ""
 
 #. translators: 1: example slug of a term, 2: example URL
-#: includes/admin.php:1182
+#: includes/admin.php:1220
 #, php-format
 msgid "No rules yet. Example: the product category %1$s also applies to %2$s."
 msgstr ""
 
-#: includes/admin.php:1203
+#: includes/admin.php:1241
 msgid "3 · Path rules"
 msgstr ""
 
-#: includes/admin.php:1204
+#: includes/admin.php:1242
 msgid "Take precedence over all other settings. Checked from top to bottom – the first match wins. The language prefix is not part of the path."
 msgstr ""
 
 #. translators: 1: example prefix, 2: example path, 3: example regular expression
-#: includes/admin.php:1214
+#: includes/admin.php:1252
 #, php-format
 msgid "No rules yet. Example: the prefix %1$s matches %2$s and everything below it; the regular expression %3$s is entered without delimiters and ignores case."
 msgstr ""
 
-#: includes/admin.php:1232
+#: includes/admin.php:1270
 msgid "Test URL"
 msgstr ""
 
-#: includes/admin.php:1239
+#: includes/admin.php:1277
 msgid "4 · Deleted posts"
 msgstr ""
 
-#: includes/admin.php:1241
+#: includes/admin.php:1279
 msgid "Remember the terms of deleted posts"
 msgstr ""
 
-#: includes/admin.php:1242
+#: includes/admin.php:1280
 msgid "The URL of a deleted post then gets the 404 page of its terms and post type. Stores a hash of the slug, the post type, the term IDs and the date of published posts deleted from now on. Posts in the trash, drafts and private posts are recognized without stored data. Turning it off deletes the stored data."
 msgstr ""
 
-#: includes/admin.php:1243
+#: includes/admin.php:1281
 msgid "Forget deleted posts after 12 months"
 msgstr ""
 
 #. translators: %s: number of remembered deleted posts
-#: includes/admin.php:1249
+#: includes/admin.php:1287
 #, php-format
 msgid "%s deleted post remembered."
 msgid_plural "%s deleted posts remembered."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin.php:1252
+#: includes/admin.php:1290
 msgid "Delete the remembered deleted posts? This cannot be undone."
 msgstr ""
 
-#: includes/admin.php:1252
+#: includes/admin.php:1290
 msgid "Delete stored data"
 msgstr ""
 
-#: includes/admin.php:1260
+#: includes/admin.php:1298
 msgid "5 · Statistics"
 msgstr ""
 
-#: includes/admin.php:1262
+#: includes/admin.php:1300
 msgid "Count 404 errors"
 msgstr ""
 
 #. translators: %s: link to the tab 404 Log
-#: includes/admin.php:1267
+#: includes/admin.php:1305
 #, php-format
 msgid "Stores URL and category per month for the %s. No IP addresses."
 msgstr ""
 
-#: includes/admin.php:1276
+#: includes/admin.php:1314
 msgid "Unsaved changes"
 msgstr ""
 
-#: includes/admin.php:1276
+#: includes/admin.php:1314
 msgid "Saved"
 msgstr ""
 
-#: includes/admin.php:1276
+#: includes/admin.php:1314
 msgid "No changes"
 msgstr ""
 
-#: includes/admin.php:1277
+#: includes/admin.php:1315
 msgid "Discard"
 msgstr ""
 
-#: includes/admin.php:1278
+#: includes/admin.php:1316
 msgid "Save Changes"
 msgstr ""
 
-#: includes/network.php:177
+#: includes/network.php:164
 msgid "Network log"
 msgstr ""
 
-#: includes/network.php:178
+#: includes/network.php:165
 msgid "The 404 errors of all sites of the network. Settings, 404 pages and counting are set per site."
 msgstr ""
 
-#: includes/network.php:197
+#: includes/network.php:184
 msgid "Sites"
 msgstr ""
 
-#: includes/network.php:198
+#: includes/network.php:185
 msgid "Sites with 404 errors, the most frequent first."
 msgstr ""
 
-#: includes/network.php:203
-#: includes/network.php:249
-#: includes/network.php:326
+#: includes/network.php:190
+#: includes/network.php:236
+#: includes/network.php:313
 msgid "Site"
 msgstr ""
 
-#: includes/network.php:204
-#: includes/network.php:251
-#: includes/network.php:328
+#: includes/network.php:191
+#: includes/network.php:238
+#: includes/network.php:315
 #: includes/statistics.php:344
 msgid "Hits"
 msgstr ""
 
-#: includes/network.php:205
-#: includes/network.php:327
+#: includes/network.php:192
+#: includes/network.php:314
 msgid "Share"
 msgstr ""
 
-#: includes/network.php:206
-#: includes/network.php:252
+#: includes/network.php:193
+#: includes/network.php:239
 #: includes/statistics.php:346
 msgid "Actions"
 msgstr ""
 
-#: includes/network.php:242
+#: includes/network.php:229
 msgid "Most frequent URLs in the network"
 msgstr ""
 
-#: includes/network.php:243
+#: includes/network.php:230
 msgid "The 100 most frequent. Frequent URLs in “Default” are candidates for a path rule of their site."
 msgstr ""
 
-#: includes/network.php:248
+#: includes/network.php:235
 #: includes/statistics.php:342
 msgid "URL"
 msgstr ""
 
-#: includes/network.php:250
+#: includes/network.php:237
 #: includes/statistics.php:343
 msgid "Category"
 msgstr ""
 
-#: includes/network.php:268
+#: includes/network.php:255
 #: includes/statistics.php:360
 msgid "Other URLs"
 msgstr ""
 
 #. translators: %s: requested path
-#: includes/network.php:280
+#: includes/network.php:267
 #: includes/statistics.php:372
 #, php-format
 msgid "Add a path rule for %s"
 msgstr ""
 
-#: includes/network.php:282
+#: includes/network.php:269
 #: includes/statistics.php:374
 msgid "+ Path rule"
 msgstr ""
 
-#: includes/network.php:302
+#: includes/network.php:289
 #: includes/statistics.php:400
 msgid "404 Errors"
 msgstr ""
 
-#: includes/network.php:322
+#: includes/network.php:309
 msgid "404 errors per site"
 msgstr ""
 
 #. translators: 1: number of sites shown, 2: number of sites with 404 errors
-#: includes/network.php:347
+#: includes/network.php:334
 #, php-format
 msgid "The %1$s most frequent of %2$s sites with 404 errors."
 msgstr ""
 
-#: includes/network.php:350
+#: includes/network.php:337
 msgid "View network log"
 msgstr ""
 
@@ -681,10 +740,6 @@ msgstr ""
 
 #: includes/statistics.php:129
 msgid "No 404 errors recorded."
-msgstr ""
-
-#: includes/statistics.php:133
-msgid "404 errors"
 msgstr ""
 
 #: includes/statistics.php:192
