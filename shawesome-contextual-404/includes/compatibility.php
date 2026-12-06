@@ -1,7 +1,7 @@
 <?php
 /**
  * Multilingual plugins: Polylang and WPML. WPML reads the post type from
- * wpml-config.xml. Elementor. All in One SEO.
+ * wpml-config.xml. Elementor. All in One SEO. Rank Math.
  *
  * @package Shawesome_Contextual_404
  */
@@ -147,3 +147,13 @@ function shawesome_c404_aioseo_sitemap_exclude_posts( $ids ) {
 	return array_merge( (array) $ids, $pages );
 }
 add_filter( 'aioseo_sitemap_exclude_posts', 'shawesome_c404_aioseo_sitemap_exclude_posts' );
+
+/**
+ * Whether Rank Math prints the robots meta tag. It removes the one of
+ * WordPress and sets noindex on 404 errors itself.
+ *
+ * @return bool
+ */
+function shawesome_c404_rank_math_robots() {
+	return function_exists( 'rank_math' ) && isset( rank_math()->head );
+}

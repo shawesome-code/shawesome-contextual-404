@@ -108,7 +108,9 @@ function shawesome_c404_template_redirect() {
 	}
 
 	header( 'X-Robots-Tag: noindex' );
-	add_filter( 'wp_robots', 'wp_robots_no_robots' );
+	if ( ! shawesome_c404_rank_math_robots() ) {
+		add_filter( 'wp_robots', 'wp_robots_no_robots' );
+	}
 
 	// SEO plugins read the query from the title on, Elementor needs the page
 	// while scripts and styles are enqueued, which happens within 'wp_head'.
