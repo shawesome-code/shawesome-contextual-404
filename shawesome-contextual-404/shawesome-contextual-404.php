@@ -27,6 +27,7 @@ define( 'SHAWESOME_C404_VERSION', '1.2.0' );
 define( 'SHAWESOME_C404_OPTION', 'shawesome_c404_settings' );
 define( 'SHAWESOME_C404_POST_TYPE', 'shawesome_404' );
 define( 'SHAWESOME_C404_DB_VERSION', '1' );
+define( 'SHAWESOME_C404_CHECK_PATH', 'shawesome-c404-check-' );
 
 /**
  * Settings, merged with the defaults.

@@ -18,6 +18,7 @@ function shawesome_c404_uninstall_site() {
 
 	delete_option( 'shawesome_c404_settings' );
 	delete_option( 'shawesome_c404_db_version' );
+	delete_transient( 'shawesome_c404_redirect_target' );
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'shawesome_c404_log' ) );

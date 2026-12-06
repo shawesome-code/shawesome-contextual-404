@@ -15,6 +15,7 @@ msgstr ""
 "X-Generator: \n"
 "X-Domain: shawesome-contextual-404\n"
 
+
 #. Plugin Name of the plugin
 #: shawesome-contextual-404.php
 #: includes/admin.php:147
@@ -56,7 +57,7 @@ msgid "Version %s"
 msgstr ""
 
 #: includes/admin.php:160
-#: shawesome-contextual-404.php:78
+#: shawesome-contextual-404.php:79
 msgid "404 Pages"
 msgstr ""
 
@@ -67,7 +68,7 @@ msgid "Settings"
 msgstr ""
 
 #: includes/admin.php:162
-#: includes/admin.php:904
+#: includes/admin.php:950
 #: includes/network.php:216
 #: includes/statistics.php:280
 msgid "404 Log"
@@ -84,7 +85,7 @@ msgid "Your own content, shown instead of the 404 page of the theme. Where it ap
 msgstr ""
 
 #: includes/admin.php:248
-#: includes/admin.php:849
+#: includes/admin.php:895
 #: includes/statistics.php:33
 msgid "Default"
 msgstr ""
@@ -236,7 +237,7 @@ msgid "Sorry, you are not allowed to manage options for this site."
 msgstr ""
 
 #: includes/admin.php:638
-#: includes/admin.php:852
+#: includes/admin.php:898
 msgid "Theme 404 page"
 msgstr ""
 
@@ -298,97 +299,103 @@ msgstr ""
 msgid "Statistics deleted."
 msgstr ""
 
-#: includes/admin.php:799
+#: includes/admin.php:832
 msgid "Categories, tags, date archives and post URLs the permalink structure identifies, e.g. /2026/10/xyz."
 msgstr ""
 
-#: includes/admin.php:800
+#: includes/admin.php:833
 msgid "URLs below an existing page, e.g. /about/xyz."
 msgstr ""
 
-#: includes/admin.php:816
+#. translators: %s: URL that 404 errors are redirected to.
+#: includes/admin.php:854
+#, php-format
+msgid "Another plugin redirects 404 errors to %s. Your 404 pages are not shown and the errors are not counted."
+msgstr ""
+
+#: includes/admin.php:862
 msgid "Create your first 404 page"
 msgstr ""
 
-#: includes/admin.php:824
+#: includes/admin.php:870
 msgid "1 · By post type"
 msgstr ""
 
-#: includes/admin.php:824
+#: includes/admin.php:870
 msgid "Applies to URLs below the URL prefix, the archive and the taxonomies of a post type."
 msgstr ""
 
 #. translators: %s: URL prefix of the post type, e.g. events.
-#: includes/admin.php:834
+#: includes/admin.php:880
 #, php-format
 msgid "URLs below the URL prefix, the archive and the taxonomies, e.g. /%s/xyz."
 msgstr ""
 
-#: includes/admin.php:836
+#: includes/admin.php:882
 msgid "URLs below the URL prefix, the archive and the taxonomies."
 msgstr ""
 
-#: includes/admin.php:844
+#: includes/admin.php:890
 msgid "Same as “Default”"
 msgstr ""
 
-#: includes/admin.php:850
+#: includes/admin.php:896
 msgid "Everything that cannot be assigned to a post type – with the permalink structure /%postname%/ e.g. /xyz."
 msgstr ""
 
-#: includes/admin.php:860
+#: includes/admin.php:906
 msgid "2 · Path rules"
 msgstr ""
 
-#: includes/admin.php:861
+#: includes/admin.php:907
 msgid "Take precedence over post types. Checked from top to bottom – the first match wins. The language prefix is not part of the path."
 msgstr ""
 
-#: includes/admin.php:863
+#: includes/admin.php:909
 msgid "+ Add rule"
 msgstr ""
 
 #. translators: 1: example prefix, 2: example path, 3: example regular expression
-#: includes/admin.php:871
+#: includes/admin.php:917
 #, php-format
 msgid "No rules yet. Example: the prefix %1$s matches %2$s and everything below it; the regular expression %3$s is entered without delimiters and ignores case."
 msgstr ""
 
-#: includes/admin.php:889
+#: includes/admin.php:935
 msgid "Test URL"
 msgstr ""
 
-#: includes/admin.php:896
+#: includes/admin.php:942
 msgid "3 · Statistics"
 msgstr ""
 
-#: includes/admin.php:898
+#: includes/admin.php:944
 msgid "Count 404 errors"
 msgstr ""
 
 #. translators: %s: link to the tab 404 Log
-#: includes/admin.php:903
+#: includes/admin.php:949
 #, php-format
 msgid "Stores URL and category per month for the %s. No IP addresses."
 msgstr ""
 
-#: includes/admin.php:912
+#: includes/admin.php:958
 msgid "Unsaved changes"
 msgstr ""
 
-#: includes/admin.php:912
+#: includes/admin.php:958
 msgid "Saved"
 msgstr ""
 
-#: includes/admin.php:912
+#: includes/admin.php:958
 msgid "No changes"
 msgstr ""
 
-#: includes/admin.php:913
+#: includes/admin.php:959
 msgid "Discard"
 msgstr ""
 
-#: includes/admin.php:914
+#: includes/admin.php:960
 msgid "Save Changes"
 msgstr ""
 
@@ -552,22 +559,22 @@ msgstr ""
 msgid "View all months"
 msgstr ""
 
-#: shawesome-contextual-404.php:79
+#: shawesome-contextual-404.php:80
 msgid "404 Page"
 msgstr ""
 
-#: shawesome-contextual-404.php:80
+#: shawesome-contextual-404.php:81
 msgid "Add 404 Page"
 msgstr ""
 
-#: shawesome-contextual-404.php:81
+#: shawesome-contextual-404.php:82
 msgid "Edit 404 Page"
 msgstr ""
 
-#: shawesome-contextual-404.php:82
+#: shawesome-contextual-404.php:83
 msgid "Search 404 Pages"
 msgstr ""
 
-#: shawesome-contextual-404.php:83
+#: shawesome-contextual-404.php:84
 msgid "No 404 pages found."
 msgstr ""

@@ -96,7 +96,10 @@ function shawesome_c404_template_redirect() {
 	$path  = shawesome_c404_get_path();
 	$match = shawesome_c404_find_match( $path, $wp_query->query, shawesome_c404_get_settings() );
 
-	shawesome_c404_log_request( $path, $match['category'] );
+	// Not the request of shawesome_c404_redirect_target().
+	if ( 0 !== strpos( $path, SHAWESOME_C404_CHECK_PATH ) ) {
+		shawesome_c404_log_request( $path, $match['category'] );
+	}
 
 	$page_id = shawesome_c404_get_page_id( $match['page'], $path );
 

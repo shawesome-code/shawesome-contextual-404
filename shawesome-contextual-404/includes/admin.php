@@ -775,6 +775,39 @@ function shawesome_c404_render_page() {
 }
 
 /**
+ * Where another plugin redirects 404 errors to, found by a request to a URL
+ * that does not exist. Cached for an hour.
+ *
+ * @return string Redirect target, empty if 404 errors are not redirected or
+ *                the request failed.
+ */
+function shawesome_c404_redirect_target() {
+	$target = get_transient( 'shawesome_c404_redirect_target' );
+
+	if ( false !== $target ) {
+		return $target;
+	}
+
+	$response = wp_remote_get(
+		home_url( '/' . SHAWESOME_C404_CHECK_PATH . strtolower( wp_generate_password( 12, false ) ) ),
+		array(
+			'redirection' => 0,
+			'timeout'     => 5,
+			/** This filter is documented in wp-includes/class-wp-http-streams.php */
+			'sslverify'   => apply_filters( 'https_local_ssl_verify', false ),
+		)
+	);
+
+	$code     = (int) wp_remote_retrieve_response_code( $response );
+	$location = wp_remote_retrieve_header( $response, 'location' );
+	$target   = $code >= 300 && $code < 400 ? (string) ( is_array( $location ) ? end( $location ) : $location ) : '';
+
+	set_transient( 'shawesome_c404_redirect_target', $target, HOUR_IN_SECONDS );
+
+	return $target;
+}
+
+/**
  * Render the settings.
  *
  * A rule and a test URL can be handed over with ?rule= and ?test= (from the
@@ -810,7 +843,20 @@ function shawesome_c404_render_settings( $saved ) {
 		'pattern' => '',
 		'page'    => 0,
 	);
+
+	$redirect_target = shawesome_c404_redirect_target();
 	?>
+	<?php if ( $redirect_target ) : ?>
+		<div class="notice notice-warning inline"><p>
+			<?php
+			printf(
+				/* translators: %s: URL that 404 errors are redirected to. */
+				esc_html__( 'Another plugin redirects 404 errors to %s. Your 404 pages are not shown and the errors are not counted.', 'shawesome-contextual-404' ),
+				'<code>' . esc_html( $redirect_target ) . '</code>'
+			);
+			?>
+		</p></div>
+	<?php endif; ?>
 	<?php if ( ! $pages ) : ?>
 		<div class="notice notice-info inline"><p>
 			<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . SHAWESOME_C404_POST_TYPE ) ); ?>"><?php esc_html_e( 'Create your first 404 page', 'shawesome-contextual-404' ); ?></a>
