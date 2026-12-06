@@ -86,6 +86,10 @@ With the permalink structure `/%postname%/` they cannot be told apart, see the d
 
 Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence, see "Does it work with redirect plugins?".
 
+= A term rule does not apply. =
+
+A term rule applies when the term is part of the URL, e.g. `/product-category/mugs/xyz`, or `/shop/mugs/xyz` with the product base `/shop/%product_cat%/`, or when the requested post is known: in the trash, a draft, private, or deleted while "Remember the terms of deleted posts" was on. A URL such as `/product/blue-mug` does not contain the category. The field *Test URL* shows which 404 page a URL gets.
+
 = Which 404 page do deleted posts get? =
 
 With "Remember the terms of deleted posts" turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure `/%postname%/`. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored, no content. They can be deleted in *Settings*, optionally they are forgotten after 12 months. Turning it off deletes the stored data.
@@ -97,6 +101,10 @@ Yes. Each site has its own 404 pages, rules and statistics. Activated for the ne
 = Does it work with WooCommerce? =
 
 Yes. Missing products, product categories, tags, brands and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base `/shop/%product_cat%/`. Each product taxonomy can have a 404 page of its own, and term rules give a product category its own 404 page, also for deleted products of the category. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.
+
+= Does it work with custom post types and taxonomies, e.g. from ACF? =
+
+Yes. Every public post type and taxonomy appears in *Settings*, whether it is registered in code, with [Advanced Custom Fields](https://wordpress.org/plugins/advanced-custom-fields/) or another plugin. Tested with post types and taxonomies of Advanced Custom Fields. Post types and taxonomies that are not public are not listed.
 
 = Does it work with redirect plugins? =
 
@@ -130,7 +138,7 @@ The settings, all 404 pages, the statistics and the remembered deleted posts are
 * Term rules: a term and its children get a 404 page of their own, e.g. the product category "Mugs", in its archive and in URLs that contain it.
 * Deleted posts (optional): the URL of a deleted post gets the 404 page of its terms and post type. Posts in the trash, drafts and private posts are recognized without stored data; for permanently deleted posts a hash of the slug, the post type, the term IDs and the date are stored. Settings shows how many are stored and can delete them; optionally they are forgotten after 12 months.
 * Settings: one row per post type with its taxonomies, the defaults are highlighted.
-* FAQ: deleted posts, WooCommerce brands and term rules.
+* FAQ: deleted posts, term rules, custom post types and taxonomies (e.g. from ACF), WooCommerce brands.
 
 = 1.2.2 =
 * Redirect plugins see the 404 error before the 404 page is shown: their 404 logs and redirects that only apply to 404 errors work again (e.g. Redirection).

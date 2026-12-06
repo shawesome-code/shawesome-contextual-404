@@ -362,6 +362,24 @@ function shawesome_c404_render_faq() {
 					'q'    => __( 'A 404 page is not shown.', 'shawesome-contextual-404' ),
 					'body' => array( __( 'Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence, see “Does it work with redirect plugins?”.', 'shawesome-contextual-404' ) ),
 				),
+				array(
+					'id'     => 'term-rule',
+					'q'      => __( 'A term rule does not apply.', 'shawesome-contextual-404' ),
+					'body'   => array(
+						sprintf(
+							/* translators: 1: example URL of a category archive, 2: example product URL with category, 3: product base, 4: example product URL without category */
+							__( 'A term rule applies when the term is part of the URL, e.g. %1$s, or %2$s with the product base %3$s, or when the requested post is known: in the trash, a draft, private, or deleted while “Remember the terms of deleted posts” was on. A URL such as %4$s does not contain the category.', 'shawesome-contextual-404' ),
+							'<code>/product-category/mugs/xyz</code>',
+							'<code>/shop/mugs/xyz</code>',
+							'<code>/shop/%product_cat%/</code>',
+							'<code>/product/blue-mug</code>'
+						),
+					),
+					'action' => array(
+						'url'  => $test,
+						'text' => __( 'Test a URL', 'shawesome-contextual-404' ),
+					),
+				),
 			),
 		),
 		array(
@@ -418,6 +436,17 @@ function shawesome_c404_render_faq() {
 							/* translators: %s: example product base */
 							__( 'Yes. Missing products, product categories, tags, brands and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base %s. Each product taxonomy can have a 404 page of its own, and term rules give a product category its own 404 page, also for deleted products of the category. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.', 'shawesome-contextual-404' ),
 							'<code>/shop/%product_cat%/</code>'
+						),
+					),
+				),
+				array(
+					'id'   => 'custom-types',
+					'q'    => __( 'Does it work with custom post types and taxonomies, e.g. from ACF?', 'shawesome-contextual-404' ),
+					'body' => array(
+						sprintf(
+							/* translators: %s: Advanced Custom Fields, a link to the plugin */
+							__( 'Yes. Every public post type and taxonomy appears in Settings, whether it is registered in code, with %s or another plugin. Tested with post types and taxonomies of Advanced Custom Fields. Post types and taxonomies that are not public are not listed.', 'shawesome-contextual-404' ),
+							$plugin( 'advanced-custom-fields', 'Advanced Custom Fields' )
 						),
 					),
 				),
