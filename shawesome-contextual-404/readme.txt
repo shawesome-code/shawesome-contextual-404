@@ -4,7 +4,7 @@ Tags: 404, error page, post type, not found, multilingual
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,6 +124,13 @@ The settings, all 404 pages, the statistics and the remembered deleted posts are
 10. Front end: the 404 page for pages.
 
 == Changelog ==
+
+= 1.3.0 =
+* 404 pages per taxonomy: the archives of a taxonomy, e.g. product categories, can get a 404 page of their own.
+* Term rules: a term and its children get a 404 page of their own, e.g. the product category "Mugs", in its archive and in URLs that contain it.
+* Deleted posts (optional): the URL of a deleted post gets the 404 page of its terms and post type. Posts in the trash, drafts and private posts are recognized without stored data; for permanently deleted posts a hash of the slug, the post type, the term IDs and the date are stored. Settings shows how many are stored and can delete them; optionally they are forgotten after 12 months.
+* Settings: one row per post type with its taxonomies, the defaults are highlighted.
+* FAQ: deleted posts, WooCommerce brands and term rules.
 
 = 1.2.2 =
 * Redirect plugins see the 404 error before the 404 page is shown: their 404 logs and redirects that only apply to 404 errors work again (e.g. Redirection).
