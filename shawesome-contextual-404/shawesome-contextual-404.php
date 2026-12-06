@@ -40,9 +40,10 @@ define( 'SHAWESOME_C404_CHECK_PATH', 'shawesome-c404-check-' );
  * - terms: rules with taxonomy, term ID and page, in order of precedence. A
  *   rule also applies to the children of its term.
  * - remember: whether the terms of deleted posts are kept, see removed.php.
+ * - expire: whether they are forgotten after SHAWESOME_C404_REMOVED_LIFETIME.
  * - logging: whether 404 errors are counted.
  *
- * @return array{post_types: array<string, int>, taxonomies: array<string, int>, fallback: int, paths: array[], terms: array[], remember: bool, logging: bool}
+ * @return array{post_types: array<string, int>, taxonomies: array<string, int>, fallback: int, paths: array[], terms: array[], remember: bool, expire: bool, logging: bool}
  */
 function shawesome_c404_get_settings() {
 	return wp_parse_args(
@@ -54,6 +55,7 @@ function shawesome_c404_get_settings() {
 			'paths'      => array(),
 			'terms'      => array(),
 			'remember'   => false,
+			'expire'     => false,
 			'logging'    => true,
 		)
 	);

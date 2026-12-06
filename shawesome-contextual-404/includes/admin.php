@@ -397,7 +397,7 @@ function shawesome_c404_render_faq() {
 				array(
 					'id'   => 'deleted',
 					'q'    => __( 'Which 404 page do deleted posts get?', 'shawesome-contextual-404' ),
-					'body' => array( __( 'With “Remember the terms of deleted posts” turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure /%postname%/. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type and the term IDs are stored, no content. Turning it off deletes the stored data.', 'shawesome-contextual-404' ) ),
+					'body' => array( __( 'With “Remember the terms of deleted posts” turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure /%postname%/. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored, no content. They can be deleted in Settings, optionally they are forgotten after 12 months. Turning it off deletes the stored data.', 'shawesome-contextual-404' ) ),
 				),
 			),
 		),
@@ -674,6 +674,7 @@ function shawesome_c404_sanitize_settings( $posted ) {
 		'paths'      => $paths,
 		'terms'      => $terms,
 		'remember'   => ! empty( $posted['remember'] ),
+		'expire'     => ! empty( $posted['expire'] ),
 		'logging'    => ! empty( $posted['logging'] ),
 	);
 
@@ -694,6 +695,7 @@ function shawesome_c404_save_settings() {
 
 	update_option( SHAWESOME_C404_OPTION, $settings );
 	shawesome_c404_update_removed_table( $settings['remember'] );
+	shawesome_c404_expire_removed();
 
 	wp_safe_redirect( shawesome_c404_page_url( array( 'updated' => $removed ? 'invalid' : 'settings' ) ) );
 	exit;
@@ -722,6 +724,25 @@ function shawesome_c404_clear_statistics() {
 	exit;
 }
 add_action( 'admin_post_shawesome_c404_clear_log', 'shawesome_c404_clear_statistics' );
+
+/**
+ * Forget the remembered deleted posts (posted to
+ * admin-post.php?action=shawesome_c404_clear_removed).
+ */
+function shawesome_c404_clear_removed_posts() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to manage options for this site.', 'shawesome-contextual-404' ) );
+	}
+	check_admin_referer( 'shawesome_c404_clear_removed', 'shawesome_c404_removed_nonce' );
+
+	if ( shawesome_c404_get_settings()['remember'] ) {
+		shawesome_c404_clear_removed();
+	}
+
+	wp_safe_redirect( shawesome_c404_page_url( array( 'updated' => 'removed' ) ) );
+	exit;
+}
+add_action( 'admin_post_shawesome_c404_clear_removed', 'shawesome_c404_clear_removed_posts' );
 
 /**
  * Describe which 404 page a URL gets: the same resolver as on the front end,
@@ -918,6 +939,7 @@ function shawesome_c404_render_page() {
 		'settings' => array( 'success', __( 'Settings saved.', 'shawesome-contextual-404' ) ),
 		'invalid'  => array( 'warning', __( 'Settings saved. Rules with an invalid regular expression, an unknown term or without a 404 page were removed.', 'shawesome-contextual-404' ) ),
 		'cleared'  => array( 'success', __( 'Statistics deleted.', 'shawesome-contextual-404' ) ),
+		'removed'  => array( 'success', __( 'Remembered deleted posts deleted.', 'shawesome-contextual-404' ) ),
 	);
 	?>
 	<div class="wrap sc404-wrap">
@@ -1186,7 +1208,20 @@ function shawesome_c404_render_settings( $saved ) {
 			<?php shawesome_c404_render_card_head( __( '4 · Deleted posts', 'shawesome-contextual-404' ) ); ?>
 			<div class="sc404-card__body">
 				<label><input type="checkbox" name="remember" value="1" <?php checked( $settings['remember'] ); ?>> <?php esc_html_e( 'Remember the terms of deleted posts', 'shawesome-contextual-404' ); ?></label>
-				<p class="description"><?php esc_html_e( 'The URL of a deleted post then gets the 404 page of its terms and post type. Stores a hash of the slug, the post type and the term IDs of published posts deleted from now on. Posts in the trash, drafts and private posts are recognized without stored data. Turning it off deletes the stored data.', 'shawesome-contextual-404' ); ?></p>
+				<p class="description"><?php esc_html_e( 'The URL of a deleted post then gets the 404 page of its terms and post type. Stores a hash of the slug, the post type, the term IDs and the date of published posts deleted from now on. Posts in the trash, drafts and private posts are recognized without stored data. Turning it off deletes the stored data.', 'shawesome-contextual-404' ); ?></p>
+				<label class="sc404-option"><input type="checkbox" name="expire" value="1" <?php checked( $settings['expire'] ); ?>> <?php esc_html_e( 'Forget deleted posts after 12 months', 'shawesome-contextual-404' ); ?></label>
+				<?php if ( $settings['remember'] ) : ?>
+					<p class="sc404-removed">
+						<?php
+						$count = shawesome_c404_count_removed();
+						/* translators: %s: number of remembered deleted posts */
+						echo esc_html( sprintf( _n( '%s deleted post remembered.', '%s deleted posts remembered.', $count, 'shawesome-contextual-404' ), number_format_i18n( $count ) ) );
+						?>
+						<?php if ( $count ) : ?>
+							<button type="submit" form="sc404-clear-removed" class="button sc404-button-danger" data-confirm="<?php esc_attr_e( 'Delete the remembered deleted posts? This cannot be undone.', 'shawesome-contextual-404' ); ?>"><?php esc_html_e( 'Delete stored data', 'shawesome-contextual-404' ); ?></button>
+						<?php endif; ?>
+					</p>
+				<?php endif; ?>
 			</div>
 		</section>
 
@@ -1211,6 +1246,9 @@ function shawesome_c404_render_settings( $saved ) {
 			<a href="<?php echo esc_url( shawesome_c404_page_url() ); ?>" class="sc404-discard" hidden><?php esc_html_e( 'Discard', 'shawesome-contextual-404' ); ?></a>
 			<?php submit_button( __( 'Save Changes', 'shawesome-contextual-404' ), 'primary', 'submit', false ); ?>
 		</div>
+	</form>
+	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php?action=shawesome_c404_clear_removed' ) ); ?>" id="sc404-clear-removed" hidden>
+		<?php wp_nonce_field( 'shawesome_c404_clear_removed', 'shawesome_c404_removed_nonce', false ); ?>
 	</form>
 	<?php
 }

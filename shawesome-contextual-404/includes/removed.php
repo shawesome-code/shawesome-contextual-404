@@ -6,8 +6,10 @@
  * Only permanently deleted posts need a table of their own: posts in the
  * trash, drafts and private posts keep their slug and terms, and renamed
  * posts are redirected by WordPress. The table holds a hash of the slug, the
- * post type and the term IDs, no content. It exists while the setting is on
- * and is dropped when it is turned off.
+ * post type, the term IDs and the date of deletion, no content. It exists
+ * while the setting is on and is dropped when it is turned off. With the
+ * setting "expire", rows older than SHAWESOME_C404_REMOVED_LIFETIME are
+ * ignored and deleted whenever a row is written or the settings are saved.
  *
  * @package Shawesome_Contextual_404
  */
@@ -18,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- a lookup table of its own, read on 404 errors only.
+
+define( 'SHAWESOME_C404_REMOVED_LIFETIME', YEAR_IN_SECONDS );
 
 /**
  * Name of the table.
@@ -54,7 +58,9 @@ function shawesome_c404_update_removed_table( $remember ) {
 			hash binary(16) NOT NULL,
 			post_type varchar(20) NOT NULL,
 			terms text NOT NULL,
-			PRIMARY KEY  (hash,post_type)
+			removed datetime NOT NULL,
+			PRIMARY KEY  (hash,post_type),
+			KEY removed (removed)
 		) {$collate};"
 	);
 }
@@ -102,13 +108,16 @@ function shawesome_c404_remember_post( $post_id, $post ) {
 
 	$wpdb->query(
 		$wpdb->prepare(
-			'REPLACE INTO %i (hash, post_type, terms) VALUES (UNHEX(%s), %s, %s)',
+			'REPLACE INTO %i (hash, post_type, terms, removed) VALUES (UNHEX(%s), %s, %s, %s)',
 			shawesome_c404_removed_table(),
 			md5( $slug ),
 			$post->post_type,
-			is_array( $terms ) ? implode( ',', $terms ) : ''
+			is_array( $terms ) ? implode( ',', $terms ) : '',
+			current_time( 'mysql', true )
 		)
 	);
+
+	shawesome_c404_expire_removed();
 }
 add_action( 'before_delete_post', 'shawesome_c404_remember_post', 10, 2 );
 
@@ -129,6 +138,48 @@ function shawesome_c404_forget_post( $new_status, $old_status, $post ) {
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE hash = UNHEX(%s) AND post_type = %s', shawesome_c404_removed_table(), md5( $post->post_name ), $post->post_type ) );
 }
 add_action( 'transition_post_status', 'shawesome_c404_forget_post', 10, 3 );
+
+/**
+ * Oldest date of deletion that still counts, in UTC.
+ *
+ * @return string Date in MySQL format, the zero date if rows do not expire.
+ */
+function shawesome_c404_removed_cutoff() {
+	return shawesome_c404_get_settings()['expire'] ? gmdate( 'Y-m-d H:i:s', time() - SHAWESOME_C404_REMOVED_LIFETIME ) : '0000-00-00 00:00:00';
+}
+
+/**
+ * Delete expired rows, if rows expire.
+ */
+function shawesome_c404_expire_removed() {
+	global $wpdb;
+
+	$settings = shawesome_c404_get_settings();
+
+	if ( $settings['remember'] && $settings['expire'] ) {
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE removed < %s', shawesome_c404_removed_table(), shawesome_c404_removed_cutoff() ) );
+	}
+}
+
+/**
+ * Number of remembered posts.
+ *
+ * @return int
+ */
+function shawesome_c404_count_removed() {
+	global $wpdb;
+
+	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', shawesome_c404_removed_table() ) );
+}
+
+/**
+ * Forget all remembered posts. The table stays.
+ */
+function shawesome_c404_clear_removed() {
+	global $wpdb;
+
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', shawesome_c404_removed_table() ) );
+}
 
 /**
  * Slug and possible post types of a request for a single post.
@@ -194,7 +245,7 @@ function shawesome_c404_find_removed( $vars ) {
 		);
 	}
 
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT post_type, terms FROM %i WHERE hash = UNHEX(%s)', shawesome_c404_removed_table(), md5( $slug ) ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT post_type, terms FROM %i WHERE hash = UNHEX(%s) AND removed >= %s', shawesome_c404_removed_table(), md5( $slug ), shawesome_c404_removed_cutoff() ) );
 
 	foreach ( (array) $rows as $row ) {
 		if ( in_array( $row->post_type, $post_types, true ) ) {

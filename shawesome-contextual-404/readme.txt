@@ -36,7 +36,7 @@ The field *Test URL* below the path rules shows which 404 page a URL would get, 
 
 **Deleted posts**
 
-With *Remember the terms of deleted posts* turned on, the URL of a deleted post gets the 404 page of its terms and post type, e.g. a deleted product of the category "Mugs". Posts in the trash, drafts and private posts are recognized without stored data. For published posts deleted permanently, a hash of the slug, the post type and the term IDs are stored in a table of their own, no content. Only posts deleted after turning it on are known. Turning it off deletes the table.
+With *Remember the terms of deleted posts* turned on, the URL of a deleted post gets the 404 page of its terms and post type, e.g. a deleted product of the category "Mugs". Posts in the trash, drafts and private posts are recognized without stored data. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored in a table of their own, no content. Only posts deleted after turning it on are known. *Settings* shows how many posts are remembered and can delete them. With *Forget deleted posts after 12 months* turned on, older entries are no longer used and are deleted. Turning the option off deletes the table.
 
 **Search engines**
 
@@ -88,7 +88,7 @@ Only published 404 pages are shown. If an existing redirect applies to the URL, 
 
 = Which 404 page do deleted posts get? =
 
-With "Remember the terms of deleted posts" turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure `/%postname%/`. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type and the term IDs are stored, no content. Turning it off deletes the stored data.
+With "Remember the terms of deleted posts" turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure `/%postname%/`. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored, no content. They can be deleted in *Settings*, optionally they are forgotten after 12 months. Turning it off deletes the stored data.
 
 = Does it work in a multisite network? =
 
