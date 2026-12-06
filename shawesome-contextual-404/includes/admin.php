@@ -328,6 +328,10 @@ add_filter( 'disable_months_dropdown', 'shawesome_c404_disable_months_dropdown',
 function shawesome_c404_render_faq() {
 	$test = shawesome_c404_page_url() . '#sc404-test-url';
 
+	$plugin = function ( $slug, $name ) {
+		return '<a href="' . esc_url( 'https://wordpress.org/plugins/' . $slug . '/' ) . '">' . esc_html( $name ) . '</a>';
+	};
+
 	$groups = array(
 		array(
 			'title' => __( 'Troubleshooting', 'shawesome-contextual-404' ),
@@ -348,7 +352,7 @@ function shawesome_c404_render_faq() {
 				array(
 					'id'   => 'not-shown',
 					'q'    => __( 'A 404 page is not shown.', 'shawesome-contextual-404' ),
-					'body' => array( __( 'Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence.', 'shawesome-contextual-404' ) ),
+					'body' => array( __( 'Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence, see “Does it work with redirect plugins?”.', 'shawesome-contextual-404' ) ),
 				),
 			),
 		),
@@ -384,7 +388,7 @@ function shawesome_c404_render_faq() {
 		),
 		array(
 			'title' => __( 'Compatibility', 'shawesome-contextual-404' ),
-			'desc'  => __( 'Networks, shops and removal', 'shawesome-contextual-404' ),
+			'desc'  => __( 'Networks, shops, other plugins and removal', 'shawesome-contextual-404' ),
 			'items' => array(
 				array(
 					'id'   => 'multisite',
@@ -403,6 +407,32 @@ function shawesome_c404_render_faq() {
 					),
 				),
 				array(
+					'id'   => 'redirects',
+					'q'    => __( 'Does it work with redirect plugins?', 'shawesome-contextual-404' ),
+					'body' => array(
+						sprintf(
+							/* translators: 1: Redirection, 2: Rank Math SEO, 3: 404 to 301, each a link to the plugin */
+							__( 'Yes. Redirects of other plugins take precedence over the 404 pages, and their 404 logs keep working, so an error can appear in both logs. Tested with %1$s, %2$s and %3$s, among others. If a plugin redirects every 404 error, e.g. to the home page, your 404 pages are never shown; “Settings” then usually shows a notice.', 'shawesome-contextual-404' ),
+							$plugin( 'redirection', 'Redirection' ),
+							$plugin( 'seo-by-rank-math', 'Rank Math SEO' ),
+							$plugin( '404-to-301', '404 to 301' )
+						),
+					),
+				),
+				array(
+					'id'   => 'seo',
+					'q'    => __( 'Does it work with SEO plugins?', 'shawesome-contextual-404' ),
+					'body' => array(
+						sprintf(
+							/* translators: 1: Yoast SEO, 2: Rank Math SEO, 3: All in One SEO, each a link to the plugin */
+							__( 'Tested with %1$s, %2$s and %3$s: the 404 pages are not in their sitemaps, and the error page gets their title for a 404 error, noindex and no canonical URL.', 'shawesome-contextual-404' ),
+							$plugin( 'wordpress-seo', 'Yoast SEO' ),
+							$plugin( 'seo-by-rank-math', 'Rank Math SEO' ),
+							$plugin( 'all-in-one-seo-pack', 'All in One SEO' )
+						),
+					),
+				),
+				array(
 					'id'   => 'uninstall',
 					'q'    => __( 'What happens on uninstall?', 'shawesome-contextual-404' ),
 					'body' => array( __( 'The settings, all 404 pages and the statistics are deleted.', 'shawesome-contextual-404' ) ),
@@ -414,6 +444,7 @@ function shawesome_c404_render_faq() {
 	$allowed = array(
 		'strong' => array(),
 		'code'   => array(),
+		'a'      => array( 'href' => true ),
 	);
 	?>
 	<div class="sc404-faq">

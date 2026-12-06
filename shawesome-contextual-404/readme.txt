@@ -78,7 +78,7 @@ With the permalink structure `/%postname%/` they cannot be told apart, see the d
 
 = A 404 page is not shown. =
 
-Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence.
+Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence, see "Does it work with redirect plugins?".
 
 = Does it work in a multisite network? =
 
@@ -88,22 +88,30 @@ Yes. Each site has its own 404 pages, rules and statistics. Activated for the ne
 
 Yes. Missing products, product categories, tags and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base `/shop/%product_cat%/`. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.
 
+= Does it work with redirect plugins? =
+
+Yes. Redirects of other plugins take precedence over the 404 pages, and their 404 logs keep working, so an error can appear in both logs. Tested with [Redirection](https://wordpress.org/plugins/redirection/), [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) and [404 to 301](https://wordpress.org/plugins/404-to-301/), among others. If a plugin redirects every 404 error, e.g. to the home page, your 404 pages are never shown; *Settings* then usually shows a notice.
+
+= Does it work with SEO plugins? =
+
+Tested with [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/), [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) and [All in One SEO](https://wordpress.org/plugins/all-in-one-seo-pack/): the 404 pages are not in their sitemaps, and the error page gets their title for a 404 error, noindex and no canonical URL.
+
 = What happens on uninstall? =
 
 The settings, all 404 pages and the statistics are deleted.
 
 == Screenshots ==
 
-1. Settings: a 404 page for every public post type and a default, path rules by prefix or regular expression, and the URL test showing which 404 page a URL gets.
-2. 404 Log: errors by category and the most frequent URLs, with a shortcut to a new path rule.
-3. The list of 404 pages with the column "Used for".
-4. Dashboard widget with the 404 errors of the current month.
-5. Front end: the 404 page of a path rule for a shop URL.
-6. Front end: the 404 page for posts.
-7. Front end: the 404 page for pages.
-8. FAQ: which 404 page a URL gets, and answers to common questions.
-9. Network log: the 404 errors of all sites of a multisite network, the sites with the most errors and the most frequent URLs.
-10. Network dashboard widget with the 404 errors of the current month, in total and per site.
+1. The list of 404 pages with the column "Used for".
+2. Settings: a 404 page for every public post type and a default, path rules by prefix or regular expression, and the URL test showing which 404 page a URL gets.
+3. 404 Log: errors by category and the most frequent URLs, with a shortcut to a new path rule.
+4. FAQ: which 404 page a URL gets, and answers to common questions.
+5. Network log: the 404 errors of all sites of a multisite network, the sites with the most errors and the most frequent URLs.
+6. Dashboard widget with the 404 errors of the current month.
+7. Network dashboard widget with the 404 errors of the current month, in total and per site.
+8. Front end: the 404 page of a path rule for a shop URL.
+9. Front end: the 404 page for posts.
+10. Front end: the 404 page for pages.
 
 == Changelog ==
 
