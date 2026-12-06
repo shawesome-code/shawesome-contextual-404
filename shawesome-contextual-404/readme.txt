@@ -138,6 +138,7 @@ The settings, all 404 pages, the statistics and the remembered deleted posts are
 * Term rules: a term and its children get a 404 page of their own, e.g. the product category "Mugs", in its archive and in URLs that contain it.
 * Deleted posts (optional): the URL of a deleted post gets the 404 page of its terms and post type. Posts in the trash, drafts and private posts are recognized without stored data; for permanently deleted posts a hash of the slug, the post type, the term IDs and the date are stored. Settings shows how many are stored and can delete them; optionally they are forgotten after 12 months.
 * Settings: one row per post type with its taxonomies, the defaults are highlighted.
+* Settings: an invalid rule shows a message that screen readers announce, and moving a rule announces its new position.
 * FAQ: deleted posts, term rules, custom post types and taxonomies (e.g. from ACF), WooCommerce brands.
 
 = 1.2.2 =
