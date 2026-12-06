@@ -121,7 +121,7 @@ The settings, all 404 pages, the statistics and the remembered deleted posts are
 == Screenshots ==
 
 1. The list of 404 pages with the column "Used for".
-2. Settings: a 404 page for every public post type and a default, path rules by prefix or regular expression, and the URL test showing which 404 page a URL gets.
+2. Settings: a 404 page for every public post type, its taxonomies and a default, term rules, path rules by prefix or regular expression with the URL test showing which 404 page a URL gets, and the option for deleted posts.
 3. 404 Log: errors by category and the most frequent URLs, with a shortcut to a new path rule.
 4. FAQ: which 404 page a URL gets, and answers to common questions.
 5. Network log: the 404 errors of all sites of a multisite network, the sites with the most errors and the most frequent URLs.
