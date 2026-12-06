@@ -1,9 +1,9 @@
 /**
- * Settings page: repeater of the path rules, URL test, save bar; log:
- * confirmation before deleting the statistics.
+ * Settings page: repeaters of the term rules and the path rules, URL test,
+ * save bar; log: confirmation before deleting the statistics.
  *
- * The first matching rule wins, so the order of the rows is the order of
- * precedence. The form posts the rows in that order; their keys only tell
+ * In each list the first matching rule wins, so the order of the rows is the
+ * order of precedence. The form posts the rows in that order; their keys only tell
  * them apart, so moving a row never renames its fields.
  */
 jQuery( function ( $ ) {
@@ -17,11 +17,10 @@ jQuery( function ( $ ) {
 		return;
 	}
 
-	var $rows = $( '#sc404-rules' );
+	var $lists = $form.find( '.sc404-rules' );
 	var $status = $form.find( '.sc404-status' );
 	var $discard = $form.find( '.sc404-discard' );
 	var $result = $form.find( '.sc404-result' );
-	var template = document.getElementById( 'sc404-rule-template' );
 	var savedStatus = $status.text();
 	var newKeys = 0;
 	var timer;
@@ -43,15 +42,20 @@ jQuery( function ( $ ) {
 	 * the save bar.
 	 */
 	function refresh() {
-		var last = $rows.children().length - 1;
 		var dirty = settingsState() !== initial;
 
-		$rows.children().each( function ( index ) {
-			$( this ).find( '.sc404-up' ).prop( 'disabled', 0 === index );
-			$( this ).find( '.sc404-down' ).prop( 'disabled', last === index );
+		$lists.each( function () {
+			var $rows = $( this ).children();
+			var last = $rows.length - 1;
+
+			$rows.each( function ( index ) {
+				$( this ).find( '.sc404-up' ).prop( 'disabled', 0 === index );
+				$( this ).find( '.sc404-down' ).prop( 'disabled', last === index );
+			} );
+
+			$( this ).closest( '.sc404-card' ).find( '.sc404-empty' ).prop( 'hidden', last >= 0 );
 		} );
 
-		$form.find( '.sc404-empty' ).prop( 'hidden', last >= 0 );
 		$status.toggleClass( 'is-dirty', dirty ).text( dirty ? $status.data( 'dirty' ) : savedStatus );
 		$discard.prop( 'hidden', ! dirty );
 	}
@@ -83,8 +87,12 @@ jQuery( function ( $ ) {
 				}
 
 				$result.text( response.data.result );
-				$rows.children().each( function () {
-					$( this ).toggleClass( 'is-invalid', -1 !== response.data.invalid.indexOf( String( $( this ).data( 'key' ) ) ) );
+				$lists.each( function () {
+					var invalid = response.data.invalid[ $( this ).data( 'name' ) ] || [];
+
+					$( this ).children().each( function () {
+						$( this ).toggleClass( 'is-invalid', -1 !== invalid.indexOf( String( $( this ).data( 'key' ) ) ) );
+					} );
 				} );
 			} );
 		}, 300 );
@@ -93,16 +101,18 @@ jQuery( function ( $ ) {
 	/**
 	 * Add an empty rule.
 	 *
+	 * @param {jQuery} $list   List of rules.
 	 * @param {string} pattern Pattern to fill in.
 	 * @return {jQuery} The new row.
 	 */
-	function addRule( pattern ) {
+	function addRule( $list, pattern ) {
 		newKeys++;
 
+		var template = document.getElementById( $list.data( 'template' ) );
 		var $row = $( template.innerHTML.trim().split( '__key__' ).join( 'new' + newKeys ) );
 
 		$row.find( 'input[type="text"]' ).val( pattern );
-		$rows.append( $row );
+		$list.append( $row );
 
 		return $row;
 	}
@@ -117,21 +127,23 @@ jQuery( function ( $ ) {
 		( $button.prop( 'disabled' ) ? $row.find( '.sc404-up, .sc404-down' ).not( ':disabled' ) : $button ).first().trigger( 'focus' );
 	}
 
-	$( '#sc404-add-rule' ).on( 'click', function () {
-		var $row = addRule( '' );
+	$form.find( '[data-add]' ).on( 'click', function () {
+		var $row = addRule( $( '#' + $( this ).data( 'add' ) ), '' );
 
 		refresh();
-		$row.find( 'input:checked' ).trigger( 'focus' );
+		$row.find( 'input:checked, select' ).first().trigger( 'focus' );
 	} );
 
-	$rows.on( 'click', '.sc404-remove', function () {
+	$lists.on( 'click', '.sc404-remove', function () {
+		var $card = $( this ).closest( '.sc404-card' );
+
 		$( this ).closest( 'li' ).remove();
 		refresh();
 		test();
-		$( '#sc404-add-rule' ).trigger( 'focus' );
+		$card.find( '[data-add]' ).trigger( 'focus' );
 	} );
 
-	$rows.on( 'click', '.sc404-up, .sc404-down', function () {
+	$lists.on( 'click', '.sc404-up, .sc404-down', function () {
 		var $row = $( this ).closest( 'li' );
 
 		if ( $( this ).hasClass( 'sc404-up' ) ) {
@@ -145,13 +157,13 @@ jQuery( function ( $ ) {
 		focusArrow( $row, $( this ) );
 	} );
 
-	$rows.on( 'change', 'input[type="radio"]', function () {
+	$lists.on( 'change', 'input[type="radio"]', function () {
 		var regex = 'regex' === this.value;
 
 		$( this ).closest( 'li' ).toggleClass( 'is-regex', regex ).find( 'input[type="text"]' ).attr( 'placeholder', regex ? '^/(sale|offers)/' : 'shop/sale' );
 	} );
 
-	$rows.sortable( {
+	$lists.sortable( {
 		axis: 'y',
 		handle: '.sc404-handle',
 		forcePlaceholderSize: true,
@@ -168,7 +180,7 @@ jQuery( function ( $ ) {
 
 	// A rule handed over from the log stays unsaved until it is saved.
 	if ( $form.data( 'prefill-rule' ) ) {
-		addRule( String( $form.data( 'prefill-rule' ) ) ).find( 'select' ).trigger( 'focus' );
+		addRule( $( '#sc404-rules' ), String( $form.data( 'prefill-rule' ) ) ).find( 'select' ).trigger( 'focus' );
 	}
 
 	refresh();

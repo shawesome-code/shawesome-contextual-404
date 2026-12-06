@@ -68,6 +68,23 @@ function shawesome_c404_translate( $page_id, $language = '' ) {
 }
 
 /**
+ * Translation of a term in the current language.
+ *
+ * @param int    $term_id  Term ID.
+ * @param string $taxonomy Taxonomy.
+ * @return int The translation, otherwise the term itself.
+ */
+function shawesome_c404_translate_term( $term_id, $taxonomy ) {
+	if ( function_exists( 'pll_get_term' ) ) {
+		$translated = (int) pll_get_term( $term_id );
+	} else {
+		$translated = (int) apply_filters( 'wpml_object_id', $term_id, $taxonomy, true );
+	}
+
+	return $translated ? $translated : $term_id;
+}
+
+/**
  * Make the 404 pages translatable in Polylang.
  *
  * @param string[] $post_types Translatable post types.

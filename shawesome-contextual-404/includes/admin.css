@@ -30,17 +30,24 @@
 .post-type-shawesome_404 .post-state { padding: 1px 6px; border-radius: 2px; background: #f0f0f1; color: #50575e; font-size: 11px; font-weight: 400; }
 
 /* Settings: post types */
-.sc404-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.sc404-type { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid #f0f0f1; }
-.sc404-type > div { flex: 1; min-width: 180px; }
+/* One row per post type: the post type first, then its taxonomies. */
+.sc404-type-group { display: grid; grid-template-columns: minmax(240px, 1fr) 3fr; border-bottom: 1px solid #f0f0f1; }
+.sc404-type-taxonomies { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-content: start; }
+.sc404-type-group:last-child { border-bottom: 0; }
+.sc404-type { display: flex; flex-direction: column; gap: 8px; padding: 12px 18px; }
+.sc404-type--taxonomy > div { flex: 1; }
 .sc404-type label { font-weight: 600; }
 .sc404-type p { margin: 2px 0 0; color: #646970; font-size: 12px; }
 .sc404-type select { width: 100%; max-width: 320px; }
+.sc404-type--taxonomy label { font-weight: 400; }
+/* The default of the site and of each post type stand out from the taxonomies. */
+.sc404-type-group > .sc404-type:first-child { background: #f6f7f7; box-shadow: inset 3px 0 0 #2271b1, inset -1px 0 0 #dcdcde; }
 
-/* Settings: path rules */
+/* Settings: term rules and path rules */
 .sc404-empty { margin: 0; padding: 14px 18px; color: #646970; }
 .sc404-rules { margin: 0; padding: 0; list-style: none; counter-reset: sc404-rule; }
 .sc404-rule { display: grid; grid-template-columns: 20px 28px 150px minmax(0, 1fr) minmax(160px, 220px) auto; gap: 10px; align-items: center; margin: 0; padding: 8px 18px; border-bottom: 1px solid #f0f0f1; background: #fff; counter-increment: sc404-rule; }
+.sc404-rule--term { grid-template-columns: 20px 28px minmax(150px, 240px) minmax(0, 1fr) minmax(160px, 220px) auto; }
 .sc404-rule.is-invalid { background: #fcf0f1; }
 .sc404-rule.ui-sortable-helper { box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 .sc404-handle { color: #8c8f94; cursor: move; }
@@ -55,7 +62,7 @@
 .sc404-pattern { display: flex; align-items: center; }
 .sc404-pattern input { flex: 1; min-width: 0; font-family: Consolas, Monaco, monospace; }
 .sc404-pattern__slash { padding: 0 8px; align-self: stretch; display: flex; align-items: center; border: 1px solid #8c8f94; border-right: 0; border-radius: 3px 0 0 3px; background: #f0f0f1; color: #646970; font-family: Consolas, Monaco, monospace; }
-.sc404-rule:not(.is-regex) .sc404-pattern input { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.sc404-rule:not(.is-regex):not(.sc404-rule--term) .sc404-pattern input { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .sc404-rule.is-regex .sc404-pattern__slash { display: none; }
 .sc404-rule select { width: 100%; max-width: none; }
 .sc404-rule__actions { display: flex; gap: 4px; }
@@ -120,6 +127,7 @@
 .sc404-button-danger.button:hover, .sc404-button-danger.button:focus { color: #8a2424; border-color: #8a2424; background: #fcf0f1; }
 
 @media screen and (max-width: 782px) {
+	.sc404-type-group { grid-template-columns: minmax(0, 1fr); }
 	.sc404-rule { grid-template-columns: 20px 20px minmax(0, 1fr); }
 	.sc404-pattern, .sc404-rule select, .sc404-rule__actions { grid-column: 2 / -1; }
 	.sc404-icon.button { width: 40px; height: 40px; }

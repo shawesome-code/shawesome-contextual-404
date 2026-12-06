@@ -1,7 +1,7 @@
 <?php
 /**
- * Remove the settings, the 404 pages and the statistics of every site on
- * uninstall.
+ * Remove the settings, the 404 pages, the statistics and the remembered
+ * deleted posts of every site on uninstall.
  *
  * @package Shawesome_Contextual_404
  */
@@ -22,6 +22,8 @@ function shawesome_c404_uninstall_site() {
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'shawesome_c404_log' ) );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'shawesome_c404_removed' ) );
 
 	$pages = get_posts(
 		array(

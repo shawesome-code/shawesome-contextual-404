@@ -244,8 +244,16 @@ function shawesome_c404_page_usages() {
 		}
 	}
 
+	foreach ( $settings['taxonomies'] as $name => $page ) {
+		$usages[ (int) $page ][] = shawesome_c404_category_label( 'taxonomy:' . $name );
+	}
+
 	if ( $settings['fallback'] ) {
 		$usages[ (int) $settings['fallback'] ][] = __( 'Default', 'shawesome-contextual-404' );
+	}
+
+	foreach ( $settings['terms'] as $rule ) {
+		$usages[ (int) $rule['page'] ][] = shawesome_c404_category_label( 'term:' . $rule['term'] );
 	}
 
 	foreach ( $settings['paths'] as $rule ) {
@@ -367,7 +375,9 @@ function shawesome_c404_render_faq() {
 						__( 'For a request, the plugin checks in this order:', 'shawesome-contextual-404' ),
 						array(
 							__( '<strong>Path rules</strong> – a prefix or a regular expression, in the order you entered them.', 'shawesome-contextual-404' ),
-							__( '<strong>Query vars</strong> – what the rewrite rules of WordPress recognized: a post type, a taxonomy of a post type, a date.', 'shawesome-contextual-404' ),
+							__( '<strong>Term rules</strong> – a term or one of its children in the URL, or the term of a remembered post, in the order you entered them.', 'shawesome-contextual-404' ),
+							__( '<strong>Taxonomies</strong> – the archive of a taxonomy with a 404 page of its own.', 'shawesome-contextual-404' ),
+							__( '<strong>Query vars</strong> – what the rewrite rules of WordPress recognized: a post type, a taxonomy of a post type, a date, or the post type of a remembered post.', 'shawesome-contextual-404' ),
 							/* translators: %s: example URL prefix */
 							sprintf( __( '<strong>URL prefixes</strong> – the rewrite slug or the archive of a post type, e.g. %s.', 'shawesome-contextual-404' ), '<code>/shop/</code>' ),
 							__( '<strong>Parent pages</strong> – URLs below an existing page belong to the post type Pages.', 'shawesome-contextual-404' ),
@@ -383,6 +393,11 @@ function shawesome_c404_render_faq() {
 						'url'  => $test,
 						'text' => __( 'Test a URL', 'shawesome-contextual-404' ),
 					),
+				),
+				array(
+					'id'   => 'deleted',
+					'q'    => __( 'Which 404 page do deleted posts get?', 'shawesome-contextual-404' ),
+					'body' => array( __( 'With “Remember the terms of deleted posts” turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure /%postname%/. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type and the term IDs are stored, no content. Turning it off deletes the stored data.', 'shawesome-contextual-404' ) ),
 				),
 			),
 		),
@@ -401,7 +416,7 @@ function shawesome_c404_render_faq() {
 					'body' => array(
 						sprintf(
 							/* translators: %s: example product base */
-							__( 'Yes. Missing products, product categories, tags and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base %s. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.', 'shawesome-contextual-404' ),
+							__( 'Yes. Missing products, product categories, tags, brands and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base %s. Each product taxonomy can have a 404 page of its own, and term rules give a product category its own 404 page, also for deleted products of the category. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.', 'shawesome-contextual-404' ),
 							'<code>/shop/%product_cat%/</code>'
 						),
 					),
@@ -435,7 +450,7 @@ function shawesome_c404_render_faq() {
 				array(
 					'id'   => 'uninstall',
 					'q'    => __( 'What happens on uninstall?', 'shawesome-contextual-404' ),
-					'body' => array( __( 'The settings, all 404 pages and the statistics are deleted.', 'shawesome-contextual-404' ) ),
+					'body' => array( __( 'The settings, all 404 pages, the statistics and the remembered deleted posts are deleted.', 'shawesome-contextual-404' ) ),
 				),
 			),
 		),
@@ -560,16 +575,55 @@ function shawesome_c404_sanitize_path_rule( $rule ) {
 }
 
 /**
+ * Term of a posted term rule, entered by taxonomy and slug.
+ *
+ * @param array $rule Posted rule.
+ * @return WP_Term|null Null if the term does not exist.
+ */
+function shawesome_c404_term_of_rule( $rule ) {
+	$taxonomy = isset( $rule['taxonomy'] ) ? sanitize_key( $rule['taxonomy'] ) : '';
+	$slug     = isset( $rule['slug'] ) ? sanitize_title( (string) $rule['slug'] ) : '';
+	$term     = '' !== $slug && array_key_exists( $taxonomy, shawesome_c404_taxonomies() ) ? get_term_by( 'slug', $slug, $taxonomy ) : false;
+
+	return $term instanceof WP_Term ? $term : null;
+}
+
+/**
+ * Sanitize a posted term rule. The term is entered by its slug and stored by
+ * its ID, so that renaming it keeps the rule.
+ *
+ * @param array $rule Posted rule.
+ * @return array|null Rule, null if the term does not exist or the 404 page
+ *                    is missing.
+ */
+function shawesome_c404_sanitize_term_rule( $rule ) {
+	$term = shawesome_c404_term_of_rule( $rule );
+	$page = isset( $rule['page'] ) ? absint( $rule['page'] ) : 0;
+
+	if ( ! $term || ! shawesome_c404_is_404_page( $page ) ) {
+		return null;
+	}
+
+	return array(
+		'taxonomy' => $term->taxonomy,
+		'term'     => $term->term_id,
+		'page'     => $page,
+	);
+}
+
+/**
  * Sanitize the posted settings. Rows of the path rules arrive in the order of
  * the form, under keys that only tell them apart.
  *
  * @param array $posted Unslashed form data.
  * @return array{0: array, 1: bool} Settings, and whether a rule with a pattern
- *                                  was removed.
+ *                                  or a term was removed.
  */
 function shawesome_c404_sanitize_settings( $posted ) {
 	$posted_types = isset( $posted['post_types'] ) ? (array) $posted['post_types'] : array();
+	$posted_taxes = isset( $posted['taxonomies'] ) ? (array) $posted['taxonomies'] : array();
 	$posted_paths = isset( $posted['paths'] ) ? (array) $posted['paths'] : array();
+	$posted_terms = isset( $posted['terms'] ) ? (array) $posted['terms'] : array();
 	$fallback     = isset( $posted['fallback'] ) ? absint( $posted['fallback'] ) : 0;
 
 	$post_types = array();
@@ -577,6 +631,14 @@ function shawesome_c404_sanitize_settings( $posted ) {
 		$page = isset( $posted_types[ $name ] ) ? absint( $posted_types[ $name ] ) : 0;
 		if ( shawesome_c404_is_404_page( $page ) ) {
 			$post_types[ $name ] = $page;
+		}
+	}
+
+	$taxonomies = array();
+	foreach ( array_keys( shawesome_c404_taxonomies() ) as $name ) {
+		$page = isset( $posted_taxes[ $name ] ) ? absint( $posted_taxes[ $name ] ) : 0;
+		if ( shawesome_c404_is_404_page( $page ) ) {
+			$taxonomies[ $name ] = $page;
 		}
 	}
 
@@ -593,10 +655,25 @@ function shawesome_c404_sanitize_settings( $posted ) {
 		}
 	}
 
+	$terms = array();
+	foreach ( $posted_terms as $posted_rule ) {
+		$posted_rule = (array) $posted_rule;
+		$rule        = shawesome_c404_sanitize_term_rule( $posted_rule );
+
+		if ( $rule ) {
+			$terms[] = $rule;
+		} elseif ( ! empty( $posted_rule['slug'] ) ) {
+			$removed = true;
+		}
+	}
+
 	$settings = array(
 		'post_types' => $post_types,
+		'taxonomies' => $taxonomies,
 		'fallback'   => shawesome_c404_is_404_page( $fallback ) ? $fallback : 0,
 		'paths'      => $paths,
+		'terms'      => $terms,
+		'remember'   => ! empty( $posted['remember'] ),
 		'logging'    => ! empty( $posted['logging'] ),
 	);
 
@@ -616,6 +693,7 @@ function shawesome_c404_save_settings() {
 	list( $settings, $removed ) = shawesome_c404_sanitize_settings( wp_unslash( $_POST ) );
 
 	update_option( SHAWESOME_C404_OPTION, $settings );
+	shawesome_c404_update_removed_table( $settings['remember'] );
 
 	wp_safe_redirect( shawesome_c404_page_url( array( 'updated' => $removed ? 'invalid' : 'settings' ) ) );
 	exit;
@@ -690,11 +768,20 @@ function shawesome_c404_ajax_test() {
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in shawesome_c404_sanitize_settings().
 	list( $settings ) = shawesome_c404_sanitize_settings( wp_unslash( $_POST ) );
 
-	$invalid = array();
+	$invalid = array(
+		'paths' => array(),
+		'terms' => array(),
+	);
 	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only type and pattern are read, the pattern is not output.
 	foreach ( isset( $_POST['paths'] ) ? (array) wp_unslash( $_POST['paths'] ) : array() as $key => $rule ) {
 		if ( isset( $rule['type'], $rule['pattern'] ) && 'regex' === $rule['type'] && '' !== $rule['pattern'] && ! shawesome_c404_regex_is_valid( (string) $rule['pattern'] ) ) {
-			$invalid[] = (string) $key;
+			$invalid['paths'][] = (string) $key;
+		}
+	}
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in shawesome_c404_term_of_rule(), only the key is output.
+	foreach ( isset( $_POST['terms'] ) ? (array) wp_unslash( $_POST['terms'] ) : array() as $key => $rule ) {
+		if ( ! empty( $rule['slug'] ) && ! shawesome_c404_term_of_rule( (array) $rule ) ) {
+			$invalid['terms'][] = (string) $key;
 		}
 	}
 
@@ -743,8 +830,7 @@ function shawesome_c404_render_path_rule( $key, $rule, $pages ) {
 	$is_regex = 'regex' === $rule['type'];
 	?>
 	<li class="sc404-rule<?php echo $is_regex ? ' is-regex' : ''; ?>" data-key="<?php echo esc_attr( $key ); ?>">
-		<span class="dashicons dashicons-menu sc404-handle" title="<?php esc_attr_e( 'Drag to sort', 'shawesome-contextual-404' ); ?>" aria-hidden="true"></span>
-		<span class="sc404-rule__number" aria-hidden="true"></span>
+		<?php shawesome_c404_render_rule_handle(); ?>
 		<fieldset class="sc404-segment">
 			<legend class="screen-reader-text"><?php esc_html_e( 'Type', 'shawesome-contextual-404' ); ?></legend>
 			<label><input type="radio" name="<?php echo esc_attr( $name ); ?>[type]" value="prefix" <?php checked( ! $is_regex ); ?>><span><?php esc_html_e( 'Prefix', 'shawesome-contextual-404' ); ?></span></label>
@@ -755,12 +841,59 @@ function shawesome_c404_render_path_rule( $key, $rule, $pages ) {
 			<input type="text" class="code" name="<?php echo esc_attr( $name ); ?>[pattern]" value="<?php echo esc_attr( $rule['pattern'] ); ?>" placeholder="<?php echo esc_attr( $is_regex ? '^/(sale|offers)/' : 'shop/sale' ); ?>" aria-label="<?php esc_attr_e( 'Pattern', 'shawesome-contextual-404' ); ?>">
 		</span>
 		<?php shawesome_c404_render_select( $name . '[page]', (int) $rule['page'], $pages, __( 'Select page…', 'shawesome-contextual-404' ), __( '404 page', 'shawesome-contextual-404' ) ); ?>
-		<span class="sc404-rule__actions">
-			<button type="button" class="button sc404-icon sc404-up" aria-label="<?php esc_attr_e( 'Move up', 'shawesome-contextual-404' ); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
-			<button type="button" class="button sc404-icon sc404-down" aria-label="<?php esc_attr_e( 'Move down', 'shawesome-contextual-404' ); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
-			<button type="button" class="button sc404-icon sc404-remove" aria-label="<?php esc_attr_e( 'Remove', 'shawesome-contextual-404' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
-		</span>
+		<?php shawesome_c404_render_rule_actions(); ?>
 	</li>
+	<?php
+}
+
+/**
+ * Render a row of the term rules.
+ *
+ * @param string    $key        Key that tells the row apart, or a placeholder in the template.
+ * @param array     $rule       Term rule.
+ * @param WP_Post[] $pages      404 pages.
+ * @param string[]  $taxonomies Labels by taxonomy.
+ */
+function shawesome_c404_render_term_rule( $key, $rule, $pages, $taxonomies ) {
+	$name = 'terms[' . $key . ']';
+	$term = $rule['term'] ? get_term( (int) $rule['term'], $rule['taxonomy'] ) : null;
+	?>
+	<li class="sc404-rule sc404-rule--term" data-key="<?php echo esc_attr( $key ); ?>">
+		<?php shawesome_c404_render_rule_handle(); ?>
+		<select name="<?php echo esc_attr( $name ); ?>[taxonomy]" aria-label="<?php esc_attr_e( 'Taxonomy', 'shawesome-contextual-404' ); ?>">
+			<?php foreach ( $taxonomies as $taxonomy => $label ) : ?>
+				<option value="<?php echo esc_attr( $taxonomy ); ?>" <?php selected( $rule['taxonomy'], $taxonomy ); ?>><?php echo esc_html( $label ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<span class="sc404-pattern">
+			<input type="text" class="code" name="<?php echo esc_attr( $name ); ?>[slug]" value="<?php echo esc_attr( $term instanceof WP_Term ? $term->slug : '' ); ?>" placeholder="mugs" aria-label="<?php esc_attr_e( 'Slug of the term', 'shawesome-contextual-404' ); ?>">
+		</span>
+		<?php shawesome_c404_render_select( $name . '[page]', (int) $rule['page'], $pages, __( 'Select page…', 'shawesome-contextual-404' ), __( '404 page', 'shawesome-contextual-404' ) ); ?>
+		<?php shawesome_c404_render_rule_actions(); ?>
+	</li>
+	<?php
+}
+
+/**
+ * Render the drag handle and the number of a rule.
+ */
+function shawesome_c404_render_rule_handle() {
+	?>
+	<span class="dashicons dashicons-menu sc404-handle" title="<?php esc_attr_e( 'Drag to sort', 'shawesome-contextual-404' ); ?>" aria-hidden="true"></span>
+	<span class="sc404-rule__number" aria-hidden="true"></span>
+	<?php
+}
+
+/**
+ * Render the buttons of a rule: move up, move down, remove.
+ */
+function shawesome_c404_render_rule_actions() {
+	?>
+	<span class="sc404-rule__actions">
+		<button type="button" class="button sc404-icon sc404-up" aria-label="<?php esc_attr_e( 'Move up', 'shawesome-contextual-404' ); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
+		<button type="button" class="button sc404-icon sc404-down" aria-label="<?php esc_attr_e( 'Move down', 'shawesome-contextual-404' ); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
+		<button type="button" class="button sc404-icon sc404-remove" aria-label="<?php esc_attr_e( 'Remove', 'shawesome-contextual-404' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
+	</span>
 	<?php
 }
 
@@ -783,7 +916,7 @@ function shawesome_c404_render_page() {
 
 	$notices = array(
 		'settings' => array( 'success', __( 'Settings saved.', 'shawesome-contextual-404' ) ),
-		'invalid'  => array( 'warning', __( 'Settings saved. Path rules with an invalid regular expression or without a 404 page were removed.', 'shawesome-contextual-404' ) ),
+		'invalid'  => array( 'warning', __( 'Settings saved. Rules with an invalid regular expression, an unknown term or without a 404 page were removed.', 'shawesome-contextual-404' ) ),
 		'cleared'  => array( 'success', __( 'Statistics deleted.', 'shawesome-contextual-404' ) ),
 	);
 	?>
@@ -875,6 +1008,25 @@ function shawesome_c404_render_settings( $saved ) {
 		'page'    => 0,
 	);
 
+	// Each taxonomy is listed under the first of its post types.
+	$post_types      = shawesome_c404_post_types();
+	$taxonomies      = shawesome_c404_taxonomies();
+	$type_taxonomies = array();
+	$taxonomy_labels = array();
+	foreach ( $taxonomies as $name => $taxonomy ) {
+		$types = array_values( array_intersect( $taxonomy->object_type, array_keys( $post_types ) ) );
+
+		$type_taxonomies[ $types[0] ][ $name ] = $types;
+		/* translators: 1: taxonomy, e.g. Categories, 2: post type, e.g. Posts */
+		$taxonomy_labels[ $name ] = sprintf( __( '%1$s (%2$s)', 'shawesome-contextual-404' ), $taxonomy->labels->name, $post_types[ $types[0] ]->labels->name );
+	}
+
+	$empty_term_rule = array(
+		'taxonomy' => '',
+		'term'     => 0,
+		'page'     => 0,
+	);
+
 	$redirect_target = shawesome_c404_redirect_target();
 	?>
 	<?php if ( $redirect_target ) : ?>
@@ -898,11 +1050,20 @@ function shawesome_c404_render_settings( $saved ) {
 		<?php wp_nonce_field( 'shawesome_c404_save' ); ?>
 
 		<section class="sc404-card">
-			<?php shawesome_c404_render_card_head( __( '1 · By post type', 'shawesome-contextual-404' ), __( 'Applies to URLs below the URL prefix, the archive and the taxonomies of a post type.', 'shawesome-contextual-404' ) ); ?>
+			<?php shawesome_c404_render_card_head( __( '1 · By post type', 'shawesome-contextual-404' ), __( 'Applies to URLs below the URL prefix, the archive and the taxonomies of a post type. A taxonomy can have a 404 page of its own for its archives.', 'shawesome-contextual-404' ) ); ?>
 			<div class="sc404-types">
+				<div class="sc404-type-group">
+					<div class="sc404-type">
+						<div>
+							<label for="sc404-type-fallback"><?php esc_html_e( 'Default', 'shawesome-contextual-404' ); ?></label>
+							<p><?php esc_html_e( 'Everything that cannot be assigned to a post type – with the permalink structure /%postname%/ e.g. /xyz.', 'shawesome-contextual-404' ); ?></p>
+						</div>
+						<?php shawesome_c404_render_select( 'fallback', (int) $settings['fallback'], $pages, __( 'Theme 404 page', 'shawesome-contextual-404' ), '', 'sc404-type-fallback' ); ?>
+					</div>
+				</div>
 				<?php
 				$prefixes = shawesome_c404_post_type_prefixes();
-				foreach ( shawesome_c404_post_types() as $name => $object ) :
+				foreach ( $post_types as $name => $object ) :
 					$prefix = array_search( $name, $prefixes, true );
 					if ( isset( $descriptions[ $name ] ) ) {
 						$description = $descriptions[ $name ];
@@ -913,31 +1074,83 @@ function shawesome_c404_render_settings( $saved ) {
 						$description = __( 'URLs below the URL prefix, the archive and the taxonomies.', 'shawesome-contextual-404' );
 					}
 					?>
-					<div class="sc404-type">
-						<div>
-							<label for="sc404-type-<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $object->labels->name ); ?></label>
-							<p><?php echo esc_html( $description ); ?></p>
+					<div class="sc404-type-group">
+						<div class="sc404-type">
+							<div>
+								<label for="sc404-type-<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $object->labels->name ); ?></label>
+								<p><?php echo esc_html( $description ); ?></p>
+							</div>
+							<?php shawesome_c404_render_select( 'post_types[' . $name . ']', isset( $settings['post_types'][ $name ] ) ? (int) $settings['post_types'][ $name ] : 0, $pages, __( 'Same as “Default”', 'shawesome-contextual-404' ), '', 'sc404-type-' . $name ); ?>
 						</div>
-						<?php shawesome_c404_render_select( 'post_types[' . $name . ']', isset( $settings['post_types'][ $name ] ) ? (int) $settings['post_types'][ $name ] : 0, $pages, __( 'Same as “Default”', 'shawesome-contextual-404' ), '', 'sc404-type-' . $name ); ?>
+						<?php if ( isset( $type_taxonomies[ $name ] ) ) : ?>
+						<div class="sc404-type-taxonomies">
+							<?php
+							foreach ( $type_taxonomies[ $name ] as $taxonomy => $types ) :
+								$slug = is_array( $taxonomies[ $taxonomy ]->rewrite ) && ! empty( $taxonomies[ $taxonomy ]->rewrite['slug'] ) ? trim( $taxonomies[ $taxonomy ]->rewrite['slug'], '/' ) : '';
+								/* translators: %s: URL prefix of the taxonomy, e.g. category. */
+								$description = '' !== $slug ? sprintf( __( 'Archives, e.g. /%s/xyz.', 'shawesome-contextual-404' ), $slug ) : __( 'Archives.', 'shawesome-contextual-404' );
+								if ( count( $types ) > 1 ) {
+									/* translators: %s: list of post types, e.g. Events */
+									$description .= ' ' . sprintf( __( 'Also used by %s.', 'shawesome-contextual-404' ), wp_sprintf_l( '%l', wp_list_pluck( array_intersect_key( $post_types, array_flip( array_slice( $types, 1 ) ) ), 'label' ) ) );
+								}
+								?>
+							<div class="sc404-type sc404-type--taxonomy">
+								<div>
+									<label for="sc404-taxonomy-<?php echo esc_attr( $taxonomy ); ?>"><?php echo esc_html( $taxonomies[ $taxonomy ]->labels->name ); ?></label>
+									<p><?php echo esc_html( $description ); ?></p>
+								</div>
+								<?php
+								/* translators: %s: post type, e.g. Products */
+								shawesome_c404_render_select( 'taxonomies[' . $taxonomy . ']', isset( $settings['taxonomies'][ $taxonomy ] ) ? (int) $settings['taxonomies'][ $taxonomy ] : 0, $pages, sprintf( __( 'Same as “%s”', 'shawesome-contextual-404' ), $object->labels->name ), '', 'sc404-taxonomy-' . $taxonomy );
+								?>
+							</div>
+							<?php endforeach; ?>
+						</div>
+						<?php endif; ?>
 					</div>
 				<?php endforeach; ?>
-				<div class="sc404-type">
-					<div>
-						<label for="sc404-type-fallback"><?php esc_html_e( 'Default', 'shawesome-contextual-404' ); ?></label>
-						<p><?php esc_html_e( 'Everything that cannot be assigned to a post type – with the permalink structure /%postname%/ e.g. /xyz.', 'shawesome-contextual-404' ); ?></p>
-					</div>
-					<?php shawesome_c404_render_select( 'fallback', (int) $settings['fallback'], $pages, __( 'Theme 404 page', 'shawesome-contextual-404' ), '', 'sc404-type-fallback' ); ?>
-				</div>
 			</div>
 		</section>
 
 		<section class="sc404-card">
 			<?php
 			shawesome_c404_render_card_head(
-				__( '2 · Path rules', 'shawesome-contextual-404' ),
-				__( 'Take precedence over post types. Checked from top to bottom – the first match wins. The language prefix is not part of the path.', 'shawesome-contextual-404' ),
+				__( '2 · By term', 'shawesome-contextual-404' ),
+				__( 'Take precedence over taxonomies and post types. A rule applies to the archive of the term and its children, to URLs that contain the term, e.g. /shop/mugs/xyz, and to remembered posts of the term. Checked from top to bottom – the first match wins.', 'shawesome-contextual-404' ),
 				function () {
-					echo '<button type="button" class="button" id="sc404-add-rule">' . esc_html__( '+ Add rule', 'shawesome-contextual-404' ) . '</button>';
+					echo '<button type="button" class="button" id="sc404-add-term" data-add="sc404-terms">' . esc_html__( '+ Add rule', 'shawesome-contextual-404' ) . '</button>';
+				}
+			);
+			?>
+			<p class="sc404-empty"<?php echo $settings['terms'] ? ' hidden' : ''; ?>>
+				<?php
+				printf(
+					/* translators: 1: example slug of a term, 2: example URL */
+					esc_html__( 'No rules yet. Example: the product category %1$s also applies to %2$s.', 'shawesome-contextual-404' ),
+					'<code>mugs</code>',
+					'<code>/product-category/mugs/xyz</code>'
+				);
+				?>
+			</p>
+			<ol class="sc404-rules" id="sc404-terms" data-name="terms" data-template="sc404-term-template">
+				<?php
+				foreach ( $settings['terms'] as $index => $rule ) {
+					shawesome_c404_render_term_rule( (string) $index, $rule, $pages, $taxonomy_labels );
+				}
+				?>
+			</ol>
+			<template id="sc404-term-template">
+				<?php shawesome_c404_render_term_rule( '__key__', $empty_term_rule, $pages, $taxonomy_labels ); ?>
+			</template>
+		</section>
+
+		<section class="sc404-card">
+			<?php
+			shawesome_c404_render_card_head(
+				__( '3 · Path rules', 'shawesome-contextual-404' ),
+				__( 'Take precedence over all other settings. Checked from top to bottom – the first match wins. The language prefix is not part of the path.', 'shawesome-contextual-404' ),
+				function () {
+					echo '<button type="button" class="button" id="sc404-add-rule" data-add="sc404-rules">' . esc_html__( '+ Add rule', 'shawesome-contextual-404' ) . '</button>';
 				}
 			);
 			?>
@@ -952,7 +1165,7 @@ function shawesome_c404_render_settings( $saved ) {
 				);
 				?>
 			</p>
-			<ol class="sc404-rules" id="sc404-rules">
+			<ol class="sc404-rules" id="sc404-rules" data-name="paths" data-template="sc404-rule-template">
 				<?php
 				foreach ( $settings['paths'] as $index => $rule ) {
 					shawesome_c404_render_path_rule( (string) $index, $rule, $pages );
@@ -970,7 +1183,15 @@ function shawesome_c404_render_settings( $saved ) {
 		</section>
 
 		<section class="sc404-card">
-			<?php shawesome_c404_render_card_head( __( '3 · Statistics', 'shawesome-contextual-404' ) ); ?>
+			<?php shawesome_c404_render_card_head( __( '4 · Deleted posts', 'shawesome-contextual-404' ) ); ?>
+			<div class="sc404-card__body">
+				<label><input type="checkbox" name="remember" value="1" <?php checked( $settings['remember'] ); ?>> <?php esc_html_e( 'Remember the terms of deleted posts', 'shawesome-contextual-404' ); ?></label>
+				<p class="description"><?php esc_html_e( 'The URL of a deleted post then gets the 404 page of its terms and post type. Stores a hash of the slug, the post type and the term IDs of published posts deleted from now on. Posts in the trash, drafts and private posts are recognized without stored data. Turning it off deletes the stored data.', 'shawesome-contextual-404' ); ?></p>
+			</div>
+		</section>
+
+		<section class="sc404-card">
+			<?php shawesome_c404_render_card_head( __( '5 · Statistics', 'shawesome-contextual-404' ) ); ?>
 			<div class="sc404-card__body">
 				<label><input type="checkbox" name="logging" value="1" <?php checked( $settings['logging'] ); ?>> <?php esc_html_e( 'Count 404 errors', 'shawesome-contextual-404' ); ?></label>
 				<p class="description">

@@ -14,10 +14,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Label of a category.
  *
- * @param string $category 'default', 'post_type:<name>' or 'rule:<pattern>'.
+ * @param string $category 'default', 'post_type:<name>', 'taxonomy:<name>',
+ *                         'term:<id>' or 'rule:<pattern>'.
  * @return string Not escaped.
  */
 function shawesome_c404_category_label( $category ) {
+	if ( 0 === strpos( $category, 'taxonomy:' ) ) {
+		$name   = substr( $category, 9 );
+		$object = get_taxonomy( $name );
+
+		return $object ? $object->labels->name : $name;
+	}
+
+	if ( 0 === strpos( $category, 'term:' ) ) {
+		$term = get_term( (int) substr( $category, 5 ) );
+
+		/* translators: %s: name of a term, e.g. a category */
+		return sprintf( __( 'Term: %s', 'shawesome-contextual-404' ), $term instanceof WP_Term ? $term->name : substr( $category, 5 ) );
+	}
+
 	if ( 0 === strpos( $category, 'post_type:' ) ) {
 		$name   = substr( $category, 10 );
 		$object = get_post_type_object( $name );
@@ -34,13 +49,20 @@ function shawesome_c404_category_label( $category ) {
 }
 
 /**
- * Group of a category in the bar: all path rules form one group.
+ * Group of a category in the bar: all path rules form one group, and so do
+ * all term rules.
  *
  * @param string $category Category.
  * @return string
  */
 function shawesome_c404_category_group( $category ) {
-	return 0 === strpos( $category, 'rule:' ) ? 'rule' : $category;
+	foreach ( array( 'rule', 'term' ) as $group ) {
+		if ( 0 === strpos( $category, $group . ':' ) ) {
+			return $group;
+		}
+	}
+
+	return $category;
 }
 
 /**
@@ -58,6 +80,10 @@ function shawesome_c404_chart_segments( $categories ) {
 		'post_type:page' => '#dba617',
 		'rule'           => '#00a32a',
 	);
+	$labels = array(
+		'rule' => __( 'Path rule', 'shawesome-contextual-404' ),
+		'term' => __( 'Term rule', 'shawesome-contextual-404' ),
+	);
 	$extra  = array( '#8a4baf', '#e26f56', '#007c89' );
 	$groups = array();
 
@@ -73,7 +99,7 @@ function shawesome_c404_chart_segments( $categories ) {
 	foreach ( $groups as $group => $hits ) {
 		if ( isset( $fixed[ $group ] ) || $extra ) {
 			$segments[ $group ] = array(
-				'label' => 'rule' === $group ? __( 'Path rule', 'shawesome-contextual-404' ) : shawesome_c404_category_label( $group ),
+				'label' => isset( $labels[ $group ] ) ? $labels[ $group ] : shawesome_c404_category_label( $group ),
 				'hits'  => $hits,
 				'color' => isset( $fixed[ $group ] ) ? $fixed[ $group ] : array_shift( $extra ),
 			);

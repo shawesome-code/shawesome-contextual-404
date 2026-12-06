@@ -2,8 +2,9 @@
 /**
  * Find the 404 page of a request.
  *
- * Order: path rules, query vars left by the rewrite rules, rewrite slugs of
- * the post types, parent pages, the default page. On sites with the permalink
+ * Order: path rules, term rules, taxonomy archives, query vars left by the
+ * rewrite rules, rewrite slugs of the post types, parent pages, the default
+ * page. Remembered posts (removed.php) add their terms and post type. On sites with the permalink
  * structure /%postname%/ a URL such as /xyz says nothing about what was
  * requested, so it ends up at the default page.
  *
@@ -155,8 +156,8 @@ function shawesome_c404_post_types_from_query( $vars ) {
 		}
 	}
 
-	foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $taxonomy ) {
-		if ( $taxonomy->query_var && isset( $vars[ $taxonomy->query_var ] ) ) {
+	foreach ( shawesome_c404_taxonomies() as $taxonomy ) {
+		if ( isset( $vars[ $taxonomy->query_var ] ) ) {
 			$post_types = array_merge( $post_types, $taxonomy->object_type );
 		}
 	}
@@ -166,6 +167,89 @@ function shawesome_c404_post_types_from_query( $vars ) {
 	}
 
 	return $post_types;
+}
+
+/**
+ * Taxonomy whose archive was requested: a taxonomy in the query vars and no
+ * single post. /shop/mugs/xyz/ with the product base /shop/%product_cat%/ is
+ * a product, not a category.
+ *
+ * @param array $vars Query vars of the main query before they were parsed.
+ * @return string Taxonomy, empty if none.
+ */
+function shawesome_c404_taxonomy_from_query( $vars ) {
+	$singular = array( 'name', 'pagename', 'p', 'page_id', 'attachment' );
+	foreach ( shawesome_c404_post_types() as $object ) {
+		if ( $object->query_var ) {
+			$singular[] = $object->query_var;
+		}
+	}
+
+	if ( array_intersect_key( $vars, array_flip( $singular ) ) ) {
+		return '';
+	}
+
+	foreach ( shawesome_c404_taxonomies() as $name => $taxonomy ) {
+		if ( isset( $vars[ $taxonomy->query_var ] ) ) {
+			return $name;
+		}
+	}
+
+	return '';
+}
+
+/**
+ * Existing terms named in the query vars. Of a hierarchical path such as
+ * mugs/xyz the deepest existing term counts. Only the first values are
+ * checked, as every value is a database query and 404s are often bots.
+ *
+ * @param array $vars Query vars of the main query before they were parsed.
+ * @return WP_Term[]
+ */
+function shawesome_c404_terms_from_query( $vars ) {
+	$terms = array();
+
+	foreach ( shawesome_c404_taxonomies() as $name => $taxonomy ) {
+		if ( empty( $vars[ $taxonomy->query_var ] ) || ! is_string( $vars[ $taxonomy->query_var ] ) ) {
+			continue;
+		}
+
+		// Several terms are separated by "," or "+".
+		foreach ( array_slice( (array) preg_split( '/[,+\s]+/', $vars[ $taxonomy->query_var ], -1, PREG_SPLIT_NO_EMPTY ), 0, 3 ) as $value ) {
+			$segments = array_slice( explode( '/', (string) $value ), 0, 5 );
+
+			while ( $segments ) {
+				$term = get_term_by( 'slug', sanitize_title_for_query( (string) array_pop( $segments ) ), $name );
+				if ( $term instanceof WP_Term ) {
+					$terms[] = $term;
+					break;
+				}
+			}
+		}
+	}
+
+	return $terms;
+}
+
+/**
+ * First term rule whose term is one of the terms or an ancestor of one.
+ *
+ * @param array[]   $rules Term rules.
+ * @param WP_Term[] $terms Terms of the request.
+ * @return array|null Rule, null if none.
+ */
+function shawesome_c404_match_term_rules( $rules, $terms ) {
+	foreach ( $rules as $rule ) {
+		$term_id = shawesome_c404_translate_term( (int) $rule['term'], $rule['taxonomy'] );
+
+		foreach ( $terms as $term ) {
+			if ( $term->taxonomy === $rule['taxonomy'] && ( $term->term_id === $term_id || term_is_ancestor_of( $term_id, $term, $term->taxonomy ) ) ) {
+				return $rule;
+			}
+		}
+	}
+
+	return null;
 }
 
 /**
@@ -264,7 +348,8 @@ function shawesome_c404_is_404_page( $page_id ) {
  * @param array  $vars     Query vars of the main query before they were parsed.
  * @param array  $settings Settings, see shawesome_c404_get_settings().
  * @return array{page: int, category: string} 404 page, 0 if none, and
- *               category 'rule:<pattern>', 'post_type:<name>' or 'default'.
+ *               category 'rule:<pattern>', 'term:<id>', 'taxonomy:<name>',
+ *               'post_type:<name>' or 'default'.
  */
 function shawesome_c404_find_match( $path, $vars, $settings ) {
 	$rule = shawesome_c404_match_path_rules( $settings['paths'], $path );
@@ -275,7 +360,29 @@ function shawesome_c404_find_match( $path, $vars, $settings ) {
 		);
 	}
 
-	$post_types   = shawesome_c404_post_types_from_query( $vars );
+	$removed = $settings['remember'] ? shawesome_c404_find_removed( $vars ) : null;
+
+	if ( $settings['terms'] ) {
+		$terms = shawesome_c404_terms_from_query( $vars );
+		$rule  = shawesome_c404_match_term_rules( $settings['terms'], $removed ? array_merge( $terms, $removed['terms'] ) : $terms );
+		if ( $rule ) {
+			return array(
+				'page'     => (int) $rule['page'],
+				'category' => 'term:' . $rule['term'],
+			);
+		}
+	}
+
+	$taxonomy = shawesome_c404_taxonomy_from_query( $vars );
+	if ( '' !== $taxonomy && ! empty( $settings['taxonomies'][ $taxonomy ] ) ) {
+		return array(
+			'page'     => (int) $settings['taxonomies'][ $taxonomy ],
+			'category' => 'taxonomy:' . $taxonomy,
+		);
+	}
+
+	$post_types   = $removed ? array( $removed['post_type'] ) : array();
+	$post_types   = array_merge( $post_types, shawesome_c404_post_types_from_query( $vars ) );
 	$post_types[] = shawesome_c404_post_type_from_path( $path );
 
 	if ( ! empty( $settings['post_types']['page'] ) && shawesome_c404_has_parent_page( $path ) ) {

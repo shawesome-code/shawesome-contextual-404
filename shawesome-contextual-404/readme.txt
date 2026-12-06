@@ -20,17 +20,23 @@ Create 404 pages under *shawesome → Contextual 404* in the tab *404 Pages*, wi
 
 **Assign them**
 
-In the tab *Settings* you assign a 404 page to every public post type, and a default for everything else. For a request, the plugin checks in this order:
+In the tab *Settings* you assign a 404 page to every public post type, to the archives of its taxonomies if you like, and a default for everything else. Term rules give a term such as a product category a 404 page of its own. For a request, the plugin checks in this order:
 
 1. **Path rules** – a prefix or a regular expression, in the order you entered them.
-2. **Query vars** – what the rewrite rules of WordPress recognized: a post type, a taxonomy of a post type, a date.
-3. **URL prefixes** – the rewrite slug or the archive of a post type, e.g. `/shop/`.
-4. **Parent pages** – URLs below an existing page belong to the post type Pages.
-5. **Default** – the page selected as the default, otherwise the 404 page of your theme.
+2. **Term rules** – a term or one of its children in the URL, or the term of a remembered post, in the order you entered them.
+3. **Taxonomies** – the archive of a taxonomy with a 404 page of its own.
+4. **Query vars** – what the rewrite rules of WordPress recognized: a post type, a taxonomy of a post type, a date, or the post type of a remembered post.
+5. **URL prefixes** – the rewrite slug or the archive of a post type, e.g. `/shop/`.
+6. **Parent pages** – URLs below an existing page belong to the post type Pages.
+7. **Default** – the page selected as the default, otherwise the 404 page of your theme.
 
 With the permalink structure `/%postname%/`, posts and pages both live in the root. A URL such as `/xyz` does not reveal what was requested, so the default applies.
 
 The field *Test URL* below the path rules shows which 404 page a URL would get, with the values not yet saved.
+
+**Deleted posts**
+
+With *Remember the terms of deleted posts* turned on, the URL of a deleted post gets the 404 page of its terms and post type, e.g. a deleted product of the category "Mugs". Posts in the trash, drafts and private posts are recognized without stored data. For published posts deleted permanently, a hash of the slug, the post type and the term IDs are stored in a table of their own, no content. Only posts deleted after turning it on are known. Turning it off deletes the table.
 
 **Search engines**
 
@@ -42,7 +48,7 @@ The response keeps the status 404 and carries an `X-Robots-Tag: noindex` header.
 
 **Statistics**
 
-The plugin counts 404 errors per month, by the path rule or post type that applied, otherwise as "Default". A dashboard widget shows the current month as a bar by category, the tab *404 Log* shows the last 12 months, together or one by one, with the most frequent URLs. Older months are deleted.
+The plugin counts 404 errors per month, by the path rule, term rule, taxonomy or post type that applied, otherwise as "Default". A dashboard widget shows the current month as a bar by category, the tab *404 Log* shows the last 12 months, together or one by one, with the most frequent URLs. Older months are deleted.
 
 Only the path of a URL is stored, percent-encoded and without its query string, together with a counter. IP addresses, user agents and referrers are not stored. A month holds up to 1,000 rows; beyond that, new URLs are only counted by category. Requests answered by a page cache do not reach WordPress and are not counted.
 
@@ -80,13 +86,17 @@ With the permalink structure `/%postname%/` they cannot be told apart, see the d
 
 Only published 404 pages are shown. If an existing redirect applies to the URL, it takes precedence, see "Does it work with redirect plugins?".
 
+= Which 404 page do deleted posts get? =
+
+With "Remember the terms of deleted posts" turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure `/%postname%/`. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type and the term IDs are stored, no content. Turning it off deletes the stored data.
+
 = Does it work in a multisite network? =
 
 Yes. Each site has its own 404 pages, rules and statistics. Activated for the network, the network admin shows a network log of all sites. On uninstall, the data of every site is removed.
 
 = Does it work with WooCommerce? =
 
-Yes. Missing products, product categories, tags and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base `/shop/%product_cat%/`. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.
+Yes. Missing products, product categories, tags, brands and attributes and URLs below the shop page get the 404 page of the post type Products, also with the product base `/shop/%product_cat%/`. Each product taxonomy can have a 404 page of its own, and term rules give a product category its own 404 page, also for deleted products of the category. URLs below Cart, Checkout and My Account belong to Pages, like any URL below an existing page.
 
 = Does it work with redirect plugins? =
 
@@ -98,7 +108,7 @@ Tested with [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/), [Rank Mat
 
 = What happens on uninstall? =
 
-The settings, all 404 pages and the statistics are deleted.
+The settings, all 404 pages, the statistics and the remembered deleted posts are deleted.
 
 == Screenshots ==
 

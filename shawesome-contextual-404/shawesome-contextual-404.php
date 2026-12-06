@@ -33,20 +33,27 @@ define( 'SHAWESOME_C404_CHECK_PATH', 'shawesome-c404-check-' );
  * Settings, merged with the defaults.
  *
  * - post_types: 404 page per post type.
+ * - taxonomies: 404 page per taxonomy, for its archives.
  * - fallback: default 404 page, 0 keeps the 404 page of the theme.
  * - paths: rules with type ('prefix' or 'regex'), pattern and page, in order
  *   of precedence.
+ * - terms: rules with taxonomy, term ID and page, in order of precedence. A
+ *   rule also applies to the children of its term.
+ * - remember: whether the terms of deleted posts are kept, see removed.php.
  * - logging: whether 404 errors are counted.
  *
- * @return array{post_types: array<string, int>, fallback: int, paths: array[], logging: bool}
+ * @return array{post_types: array<string, int>, taxonomies: array<string, int>, fallback: int, paths: array[], terms: array[], remember: bool, logging: bool}
  */
 function shawesome_c404_get_settings() {
 	return wp_parse_args(
 		(array) get_option( SHAWESOME_C404_OPTION, array() ),
 		array(
 			'post_types' => array(),
+			'taxonomies' => array(),
 			'fallback'   => 0,
 			'paths'      => array(),
+			'terms'      => array(),
+			'remember'   => false,
 			'logging'    => true,
 		)
 	);
@@ -62,6 +69,22 @@ function shawesome_c404_post_types() {
 	unset( $post_types['attachment'] );
 
 	return $post_types;
+}
+
+/**
+ * Public taxonomies of these post types.
+ *
+ * @return WP_Taxonomy[] Taxonomy objects by name.
+ */
+function shawesome_c404_taxonomies() {
+	$post_types = array_keys( shawesome_c404_post_types() );
+
+	return array_filter(
+		get_taxonomies( array( 'public' => true ), 'objects' ),
+		function ( $taxonomy ) use ( $post_types ) {
+			return $taxonomy->query_var && array_intersect( $taxonomy->object_type, $post_types );
+		}
+	);
 }
 
 /**
@@ -104,6 +127,7 @@ add_action( 'init', 'shawesome_c404_register_post_type' );
 require_once __DIR__ . '/includes/compatibility.php';
 require_once __DIR__ . '/includes/resolver.php';
 require_once __DIR__ . '/includes/log.php';
+require_once __DIR__ . '/includes/removed.php';
 require_once __DIR__ . '/includes/frontend.php';
 
 if ( is_admin() ) {
