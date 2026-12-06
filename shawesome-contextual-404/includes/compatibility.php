@@ -1,7 +1,7 @@
 <?php
 /**
  * Multilingual plugins: Polylang and WPML. WPML reads the post type from
- * wpml-config.xml.
+ * wpml-config.xml. Elementor.
  *
  * @package Shawesome_Contextual_404
  */
@@ -109,3 +109,19 @@ function shawesome_c404_wpml_languages( $languages ) {
 	return $languages;
 }
 add_filter( 'icl_ls_languages', 'shawesome_c404_wpml_languages' );
+
+/**
+ * Load the Elementor styles of the 404 page in the <head>. Elementor decides
+ * this at 'template_redirect', before the 404 page replaces the query.
+ */
+function shawesome_c404_elementor_enqueue_styles() {
+	if ( ! did_action( 'elementor/loaded' ) ) {
+		return;
+	}
+
+	$document = \Elementor\Plugin::$instance->documents->get( get_the_ID() );
+
+	if ( $document && $document->is_built_with_elementor() ) {
+		add_action( 'wp_enqueue_scripts', array( \Elementor\Plugin::$instance->frontend, 'enqueue_styles' ), \Elementor\Frontend::ENQUEUED_STYLES_PRIORITY );
+	}
+}

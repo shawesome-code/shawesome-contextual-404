@@ -17,24 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Run the redirects of WordPress that depend on is_404(), which is no longer
- * true afterwards, and take them out of 'template_redirect'. They exit if
- * they find a target.
- */
-function shawesome_c404_run_core_redirects() {
-	$redirects = array(
-		'wp_old_slug_redirect'        => 10,
-		'redirect_canonical'          => 10,
-		'wp_redirect_admin_locations' => 1000,
-	);
-
-	foreach ( $redirects as $redirect => $priority ) {
-		call_user_func( $redirect );
-		remove_action( 'template_redirect', $redirect, $priority );
-	}
-}
-
-/**
  * Replace the main query by a 404 page.
  *
  * @param int $page_id 404 page.
@@ -95,8 +77,8 @@ function shawesome_c404_report_page() {
 /**
  * Hide the 404 pages from visitors and show the 404 page of a request.
  *
- * Runs before priority 10, as Elementor decides there, based on
- * is_singular(), whether to load the styles of a page.
+ * Runs last, so that the redirects of WordPress and other plugins and their
+ * 404 logs still see the request as a 404.
  */
 function shawesome_c404_template_redirect() {
 	global $wp_query;
@@ -111,9 +93,6 @@ function shawesome_c404_template_redirect() {
 		return;
 	}
 
-	// First, as a request that gets redirected is no 404 to count.
-	shawesome_c404_run_core_redirects();
-
 	$path  = shawesome_c404_get_path();
 	$match = shawesome_c404_find_match( $path, $wp_query->query, shawesome_c404_get_settings() );
 
@@ -125,10 +104,6 @@ function shawesome_c404_template_redirect() {
 		return;
 	}
 
-	// These would announce the URL of the 404 page in the HTTP headers.
-	remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
-	remove_action( 'template_redirect', 'rest_output_link_header', 11 );
-
 	header( 'X-Robots-Tag: noindex' );
 	add_filter( 'wp_robots', 'wp_robots_no_robots' );
 
@@ -138,8 +113,10 @@ function shawesome_c404_template_redirect() {
 	add_action( 'wp_enqueue_scripts', 'shawesome_c404_report_page', PHP_INT_MIN );
 	add_action( 'wp_enqueue_scripts', 'shawesome_c404_report_404', PHP_INT_MAX );
 	add_action( 'wp_head', 'shawesome_c404_report_page', PHP_INT_MAX );
+
+	shawesome_c404_elementor_enqueue_styles();
 }
-add_action( 'template_redirect', 'shawesome_c404_template_redirect', 9 );
+add_action( 'template_redirect', 'shawesome_c404_template_redirect', PHP_INT_MAX );
 
 /**
  * Prefer the page template over the single post template, which usually
