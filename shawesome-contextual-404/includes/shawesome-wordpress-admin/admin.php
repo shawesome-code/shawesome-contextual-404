@@ -71,13 +71,14 @@ add_action( 'admin_menu', 'shawesome_admin_menu', 9 );
  * Remove the menu in a network if no plugin added a page to it: network
  * plugins may have no page in the admin of a site. Outside of a network, every
  * plugin bundling this code is active here and the recommendations are useful.
+ * The page is unregistered as well, so that its address is refused.
  */
 function shawesome_admin_remove_empty_menu() {
-	global $submenu;
+	global $submenu, $_registered_pages;
 
 	if ( is_multisite() && ( empty( $submenu['shawesome'] ) || 1 === count( $submenu['shawesome'] ) ) ) {
 		remove_menu_page( 'shawesome' );
-		unset( $submenu['shawesome'] );
+		unset( $submenu['shawesome'], $_registered_pages[ get_plugin_page_hookname( 'shawesome', '' ) ] );
 	}
 }
 add_action( 'network_admin_menu', 'shawesome_admin_remove_empty_menu', 99 );
@@ -413,12 +414,13 @@ function shawesome_admin_recommended_card( $plugin ) {
 	$name = html_entity_decode( wp_strip_all_tags( $plugin['name'] ), ENT_QUOTES, 'UTF-8' );
 
 	$actions = array(
-		wp_get_plugin_action_button(
+		// WordPress 6.5+. Before, the details link offers the install button.
+		function_exists( 'wp_get_plugin_action_button' ) ? wp_get_plugin_action_button(
 			$name,
 			$plugin,
 			is_php_version_compatible( isset( $plugin['requires_php'] ) ? $plugin['requires_php'] : null ),
 			is_wp_version_compatible( isset( $plugin['requires'] ) ? $plugin['requires'] : null )
-		),
+		) : '',
 		shawesome_admin_details_link( $name, $plugin['slug'] ),
 	);
 
