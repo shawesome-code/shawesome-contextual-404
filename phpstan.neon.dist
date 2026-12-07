@@ -1,0 +1,12 @@
+parameters:
+	level: 5
+	paths:
+		- shawesome-contextual-404
+	excludePaths:
+		# Checked in its own repository, pulled in as a git subtree.
+		analyse:
+			- shawesome-contextual-404/includes/shawesome-wordpress-admin
+	# WooCommerce classes. Install once:
+	# composer global require --dev php-stubs/woocommerce-stubs
+	scanFiles:
+		- %env.HOME%/.config/composer/vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php

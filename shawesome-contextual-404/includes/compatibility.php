@@ -191,7 +191,7 @@ function shawesome_c404_woocommerce_block_templates() {
 		foreach ( $callbacks as $callback ) {
 			$function = $callback['function'];
 			if ( is_array( $function ) && $function[0] instanceof \Automattic\WooCommerce\Blocks\Templates\AbstractTemplate && 'render_block_template' === $function[1] ) {
-				$function[0]->render_block_template();
+				call_user_func( $function );
 			}
 		}
 	}
