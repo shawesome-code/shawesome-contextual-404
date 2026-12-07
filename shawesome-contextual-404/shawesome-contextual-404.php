@@ -131,6 +131,7 @@ require_once __DIR__ . '/includes/resolver.php';
 require_once __DIR__ . '/includes/log.php';
 require_once __DIR__ . '/includes/removed.php';
 require_once __DIR__ . '/includes/frontend.php';
+require_once __DIR__ . '/includes/archive.php';
 
 if ( is_admin() ) {
 	require_once __DIR__ . '/includes/admin.php';

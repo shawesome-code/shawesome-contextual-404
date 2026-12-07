@@ -174,3 +174,25 @@ add_filter( 'aioseo_sitemap_exclude_posts', 'shawesome_c404_aioseo_sitemap_exclu
 function shawesome_c404_rank_math_robots() {
 	return function_exists( 'rank_math' ) && isset( rank_math()->head );
 }
+
+/**
+ * Let WooCommerce choose its block template for the archive of a 404 again.
+ * It decides this at 'template_redirect', before the archive replaces the
+ * query, see shawesome_c404_show_archive().
+ */
+function shawesome_c404_woocommerce_block_templates() {
+	global $wp_filter;
+
+	if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() || ! isset( $wp_filter['template_redirect'] ) ) {
+		return;
+	}
+
+	foreach ( $wp_filter['template_redirect']->callbacks as $callbacks ) {
+		foreach ( $callbacks as $callback ) {
+			$function = $callback['function'];
+			if ( is_array( $function ) && $function[0] instanceof \Automattic\WooCommerce\Blocks\Templates\AbstractTemplate && 'render_block_template' === $function[1] ) {
+				$function[0]->render_block_template();
+			}
+		}
+	}
+}

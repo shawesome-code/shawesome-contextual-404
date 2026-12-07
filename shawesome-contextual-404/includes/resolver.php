@@ -347,9 +347,10 @@ function shawesome_c404_is_404_page( $page_id ) {
  * @param string $path     Requested path.
  * @param array  $vars     Query vars of the main query before they were parsed.
  * @param array  $settings Settings, see shawesome_c404_get_settings().
- * @return array{page: int, category: string} 404 page, 0 if none, and
- *               category 'rule:<pattern>', 'term:<id>', 'taxonomy:<name>',
- *               'post_type:<name>' or 'default'.
+ * @return array{page: int, category: string, archive: array} 404 page, 0 if
+ *               none, category 'rule:<pattern>', 'term:<id>',
+ *               'taxonomy:<name>', 'post_type:<name>' or 'default', and the
+ *               query vars of the matching archive, empty if none.
  */
 function shawesome_c404_find_match( $path, $vars, $settings ) {
 	$rule = shawesome_c404_match_path_rules( $settings['paths'], $path );
@@ -357,6 +358,7 @@ function shawesome_c404_find_match( $path, $vars, $settings ) {
 		return array(
 			'page'     => (int) $rule['page'],
 			'category' => 'rule:' . $rule['pattern'],
+			'archive'  => array(),
 		);
 	}
 
@@ -369,15 +371,19 @@ function shawesome_c404_find_match( $path, $vars, $settings ) {
 			return array(
 				'page'     => (int) $rule['page'],
 				'category' => 'term:' . $rule['term'],
+				'archive'  => shawesome_c404_term_archive( get_term( shawesome_c404_translate_term( (int) $rule['term'], $rule['taxonomy'] ), $rule['taxonomy'] ) ),
 			);
 		}
 	}
 
 	$taxonomy = shawesome_c404_taxonomy_from_query( $vars );
 	if ( '' !== $taxonomy && ! empty( $settings['taxonomies'][ $taxonomy ] ) ) {
+		$terms = wp_list_filter( shawesome_c404_terms_from_query( $vars ), array( 'taxonomy' => $taxonomy ) );
+
 		return array(
 			'page'     => (int) $settings['taxonomies'][ $taxonomy ],
 			'category' => 'taxonomy:' . $taxonomy,
+			'archive'  => $terms ? shawesome_c404_term_archive( reset( $terms ) ) : array(),
 		);
 	}
 
@@ -391,9 +397,12 @@ function shawesome_c404_find_match( $path, $vars, $settings ) {
 
 	foreach ( $post_types as $post_type ) {
 		if ( ! empty( $settings['post_types'][ $post_type ] ) ) {
+			$object = get_post_type_object( $post_type );
+
 			return array(
 				'page'     => (int) $settings['post_types'][ $post_type ],
 				'category' => 'post_type:' . $post_type,
+				'archive'  => $object && $object->has_archive ? array( 'post_type' => $post_type ) : array(),
 			);
 		}
 	}
@@ -401,7 +410,20 @@ function shawesome_c404_find_match( $path, $vars, $settings ) {
 	return array(
 		'page'     => (int) $settings['fallback'],
 		'category' => 'default',
+		'archive'  => array(),
 	);
+}
+
+/**
+ * Query vars of a term archive.
+ *
+ * @param WP_Term|mixed $term Term.
+ * @return array Query vars, empty if the term has no archive.
+ */
+function shawesome_c404_term_archive( $term ) {
+	$taxonomy = $term instanceof WP_Term ? get_taxonomy( $term->taxonomy ) : false;
+
+	return $taxonomy && $taxonomy->query_var ? array( $taxonomy->query_var => $term->slug ) : array();
 }
 
 /**

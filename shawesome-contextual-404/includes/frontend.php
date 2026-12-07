@@ -101,6 +101,10 @@ function shawesome_c404_template_redirect() {
 		shawesome_c404_log_request( $path, $match['category'] );
 	}
 
+	if ( shawesome_c404_show_archive( $match ) ) {
+		return;
+	}
+
 	$page_id = shawesome_c404_get_page_id( $match['page'], $path );
 
 	if ( ! $page_id || ! shawesome_c404_replace_query( $page_id ) ) {
