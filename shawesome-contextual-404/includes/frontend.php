@@ -138,6 +138,9 @@ add_action( 'template_redirect', 'shawesome_c404_template_redirect', PHP_INT_MAX
 function shawesome_c404_template_hierarchy( $templates ) {
 	if ( is_singular( SHAWESOME_C404_POST_TYPE ) ) {
 		array_unshift( $templates, 'single-' . SHAWESOME_C404_POST_TYPE . '.php', 'page.php' );
+		// Core already lists the single template, and for block templates the
+		// last position of a duplicate counts, which would put it behind page.
+		$templates = array_values( array_unique( $templates ) );
 	}
 
 	return $templates;

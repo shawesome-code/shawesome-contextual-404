@@ -4,7 +4,7 @@ Tags: 404, error page, post type, not found, multilingual
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -132,6 +132,9 @@ The settings, all 404 pages, the statistics and the remembered deleted posts are
 10. Front end: the 404 page for pages.
 
 == Changelog ==
+
+= 1.3.1 =
+* Block themes: a template of your own for 404 pages (`single-shawesome_404.html`) is now used instead of the page template.
 
 = 1.3.0 =
 * 404 pages per taxonomy: the archives of a taxonomy, e.g. product categories, can get a 404 page of their own.
