@@ -11,10 +11,12 @@ By [shawesome](https://shawesome.de/) · Open source under the [GNU General Publ
 404 pages are a post type of their own, edited with the block editor or Elementor. They have no public URL and are not part of the sitemaps of WordPress. The page of a request is resolved in this order:
 
 1. **Path rules** – a prefix or a regular expression, maintained in the admin
-2. **Query vars** – the post type, taxonomy or date the rewrite rules recognized
-3. **URL prefixes** – the rewrite slug or the archive of a post type
-4. **Parent pages** – URLs below an existing page belong to the post type Pages
-5. **Default** – the page selected as the default, otherwise the 404 page of the theme
+2. **Term rules** – a term or one of its children in the URL, or the term of a remembered deleted post
+3. **Taxonomies** – the archive of a taxonomy with a 404 page of its own
+4. **Query vars** – the post type, taxonomy or date the rewrite rules recognized, or the post type of a remembered deleted post
+5. **URL prefixes** – the rewrite slug or the archive of a post type
+6. **Parent pages** – URLs below an existing page belong to the post type Pages
+7. **Default** – the page selected as the default, otherwise the 404 page of the theme
 
 With the permalink structure `/%postname%/`, a URL such as `/xyz` does not reveal whether a post or a page was requested, so the default applies. A URL test in the settings runs the same resolver with the unsaved values.
 
@@ -26,7 +28,7 @@ A post type with an archive or a term rule can be set to a notice instead of a 4
 
 ## Statistics
 
-404 errors are counted per month, by the path rule or post type that applied, otherwise as "Default". A dashboard widget shows the current month as a bar by category, the tab *404 Log* shows the last 12 months, together or one by one, with the most frequent URLs.
+404 errors are counted per month, by the path rule, term rule, taxonomy or post type that applied, otherwise as "Default". A dashboard widget shows the current month as a bar by category, the tab *404 Log* shows the last 12 months, together or one by one, with the most frequent URLs.
 
 A table holds one row per month and URL with a counter, so repeated errors do not add rows. Only the percent-encoded path is stored, without query string, IP address, user agent or referrer. A month holds up to 1,000 rows; beyond that, new URLs are only counted by category. Older months are deleted. Counting can be switched off in the settings, the statistics can be deleted in the log.
 
@@ -43,7 +45,7 @@ In a multisite network with the plugin activated for the network, the network ad
 - Table `{prefix}shawesome_c404_log` – statistics
 - Template `single-shawesome_404.php` in a theme – replaces the page template for 404 pages
 - Custom properties `--sc404-*` on `.sc404-notice` in the CSS of a theme – colors and spacing of the notice
-- Option `shawesome_c404_settings` – assignments and path rules
+- Option `shawesome_c404_settings` – assignments, term rules and path rules
 
 ## Requirements
 
