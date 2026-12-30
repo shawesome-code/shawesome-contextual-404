@@ -75,7 +75,7 @@ function shawesome_c404_report_page() {
 }
 
 /**
- * Hide the 404 pages from visitors and show the 404 page of a request.
+ * Hide the 404 pages and notices from visitors and show the 404 page of a request.
  *
  * Runs last, so that the redirects of WordPress and other plugins and their
  * 404 logs still see the request as a 404.
@@ -83,7 +83,7 @@ function shawesome_c404_report_page() {
 function shawesome_c404_template_redirect() {
 	global $wp_query;
 
-	if ( is_singular( SHAWESOME_C404_POST_TYPE ) && ! current_user_can( 'edit_post', get_queried_object_id() ) ) {
+	if ( is_singular( shawesome_c404_own_post_types() ) && ! current_user_can( 'edit_post', get_queried_object_id() ) ) {
 		$wp_query->set_404();
 		status_header( 404 );
 		nocache_headers();
@@ -136,8 +136,8 @@ add_action( 'template_redirect', 'shawesome_c404_template_redirect', PHP_INT_MAX
  * @return string[]
  */
 function shawesome_c404_template_hierarchy( $templates ) {
-	if ( is_singular( SHAWESOME_C404_POST_TYPE ) ) {
-		array_unshift( $templates, 'single-' . SHAWESOME_C404_POST_TYPE . '.php', 'page.php' );
+	if ( is_singular( shawesome_c404_own_post_types() ) ) {
+		array_unshift( $templates, 'single-' . get_post_type( get_queried_object_id() ) . '.php', 'page.php' );
 		// Core already lists the single template, and for block templates the
 		// last position of a duplicate counts, which would put it behind page.
 		$templates = array_values( array_unique( $templates ) );

@@ -85,13 +85,15 @@ function shawesome_c404_translate_term( $term_id, $taxonomy ) {
 }
 
 /**
- * Make the 404 pages translatable in Polylang.
+ * Make the 404 pages and notices translatable in Polylang.
  *
  * @param string[] $post_types Translatable post types.
  * @return string[]
  */
 function shawesome_c404_polylang_post_types( $post_types ) {
-	$post_types[ SHAWESOME_C404_POST_TYPE ] = SHAWESOME_C404_POST_TYPE;
+	foreach ( shawesome_c404_own_post_types() as $post_type ) {
+		$post_types[ $post_type ] = $post_type;
+	}
 
 	return $post_types;
 }
@@ -144,7 +146,7 @@ function shawesome_c404_elementor_enqueue_styles() {
 }
 
 /**
- * Keep the 404 pages out of the sitemap of All in One SEO, which takes every
+ * Keep the 404 pages and notices out of the sitemap of All in One SEO, which takes every
  * viewable post type.
  *
  * @param int[] $ids Excluded post IDs.
@@ -153,7 +155,7 @@ function shawesome_c404_elementor_enqueue_styles() {
 function shawesome_c404_aioseo_sitemap_exclude_posts( $ids ) {
 	$pages = get_posts(
 		array(
-			'post_type'   => SHAWESOME_C404_POST_TYPE,
+			'post_type'   => shawesome_c404_own_post_types(),
 			'post_status' => 'any',
 			'numberposts' => -1,
 			'fields'      => 'ids',

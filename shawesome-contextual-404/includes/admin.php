@@ -29,8 +29,8 @@ function shawesome_c404_page_url( $args = array() ) {
 }
 
 /**
- * Add the settings page to the shared "shawesome" menu. The list of 404 pages
- * has no menu item of its own, it is reached by a tab.
+ * Add the settings page to the shared "shawesome" menu. The lists of 404
+ * pages and notices have no menu items of their own, they are reached by tabs.
  */
 function shawesome_c404_admin_menu() {
 	add_submenu_page(
@@ -45,8 +45,8 @@ function shawesome_c404_admin_menu() {
 add_action( 'admin_menu', 'shawesome_c404_admin_menu' );
 
 /**
- * Load the styles on the plugin page, the list of 404 pages and the
- * dashboards, and the script on the plugin page.
+ * Load the styles on the plugin page, the lists of 404 pages and
+ * notices and the dashboards, and the script on the plugin page.
  */
 function shawesome_c404_enqueue_assets() {
 	global $plugin_page;
@@ -55,7 +55,7 @@ function shawesome_c404_enqueue_assets() {
 	$is_page = in_array( $plugin_page, array( 'shawesome-c404', 'shawesome-c404-network' ), true );
 	$file    = dirname( __DIR__ ) . '/shawesome-contextual-404.php';
 
-	if ( ! $is_page && ! ( $screen && in_array( $screen->id, array( 'edit-' . SHAWESOME_C404_POST_TYPE, 'dashboard', 'dashboard-network' ), true ) ) ) {
+	if ( ! $is_page && ! ( $screen && in_array( $screen->id, array( 'edit-' . SHAWESOME_C404_POST_TYPE, 'edit-' . SHAWESOME_C404_NOTICE_POST_TYPE, 'dashboard', 'dashboard-network' ), true ) ) ) {
 		return;
 	}
 
@@ -68,18 +68,18 @@ function shawesome_c404_enqueue_assets() {
 add_action( 'admin_enqueue_scripts', 'shawesome_c404_enqueue_assets' );
 
 /**
- * Whether the current admin screen belongs to the 404 pages.
+ * Whether the current admin screen belongs to the 404 pages or notices.
  *
  * @return bool
  */
 function shawesome_c404_is_post_type_screen() {
 	$screen = get_current_screen();
 
-	return $screen && SHAWESOME_C404_POST_TYPE === $screen->post_type;
+	return $screen && in_array( $screen->post_type, shawesome_c404_own_post_types(), true );
 }
 
 /**
- * Keep the shawesome menu open on the screens of the 404 pages.
+ * Keep the shawesome menu open on the screens of the 404 pages and notices.
  *
  * @param string $parent_file Parent menu item.
  * @return string
@@ -90,7 +90,7 @@ function shawesome_c404_parent_file( $parent_file ) {
 add_filter( 'parent_file', 'shawesome_c404_parent_file' );
 
 /**
- * Highlight the menu item of the plugin on the screens of the 404 pages.
+ * Highlight the menu item of the plugin on the screens of the 404 pages and notices.
  *
  * @param string|null $submenu_file Submenu item.
  * @return string|null
@@ -101,12 +101,13 @@ function shawesome_c404_submenu_file( $submenu_file ) {
 add_filter( 'submenu_file', 'shawesome_c404_submenu_file' );
 
 /**
- * Number of 404 pages, without the trash.
+ * Number of 404 pages or notices, without the trash.
  *
+ * @param string $post_type Post type.
  * @return int
  */
-function shawesome_c404_count_pages() {
-	$counts = (array) wp_count_posts( SHAWESOME_C404_POST_TYPE );
+function shawesome_c404_count_pages( $post_type = SHAWESOME_C404_POST_TYPE ) {
+	$counts = (array) wp_count_posts( $post_type );
 
 	unset( $counts['trash'], $counts['auto-draft'] );
 
@@ -131,11 +132,16 @@ function shawesome_c404_render_title() {
  * @param string $current Key of the current tab.
  */
 function shawesome_c404_render_header( $current ) {
-	$tabs = array(
+	$tabs    = array(
 		'pages'    => array( __( '404 Pages', 'shawesome-contextual-404' ), admin_url( 'edit.php?post_type=' . SHAWESOME_C404_POST_TYPE ) ),
+		'notices'  => array( __( 'Notices', 'shawesome-contextual-404' ), admin_url( 'edit.php?post_type=' . SHAWESOME_C404_NOTICE_POST_TYPE ) ),
 		'settings' => array( __( 'Settings', 'shawesome-contextual-404' ), shawesome_c404_page_url() ),
 		'log'      => array( __( '404 Log', 'shawesome-contextual-404' ), shawesome_c404_page_url( array( 'tab' => 'log' ) ) ),
 		'faq'      => array( __( 'FAQ', 'shawesome-contextual-404' ), shawesome_c404_page_url( array( 'tab' => 'faq' ) ) ),
+	);
+	$counted = array(
+		'pages'   => SHAWESOME_C404_POST_TYPE,
+		'notices' => SHAWESOME_C404_NOTICE_POST_TYPE,
 	);
 	shawesome_c404_render_title();
 	?>
@@ -143,8 +149,8 @@ function shawesome_c404_render_header( $current ) {
 		<?php foreach ( $tabs as $key => $tab ) : ?>
 			<a href="<?php echo esc_url( $tab[1] ); ?>" class="nav-tab<?php echo $key === $current ? ' nav-tab-active' : ''; ?>"<?php echo $key === $current ? ' aria-current="page"' : ''; ?>>
 				<?php echo esc_html( $tab[0] ); ?>
-				<?php if ( 'pages' === $key ) : ?>
-					<span class="sc404-count"><?php echo esc_html( number_format_i18n( shawesome_c404_count_pages() ) ); ?></span>
+				<?php if ( isset( $counted[ $key ] ) ) : ?>
+					<span class="sc404-count"><?php echo esc_html( number_format_i18n( shawesome_c404_count_pages( $counted[ $key ] ) ) ); ?></span>
 				<?php endif; ?>
 			</a>
 		<?php endforeach; ?>
@@ -202,6 +208,24 @@ function shawesome_c404_render_list_header() {
 	<?php
 }
 add_action( 'all_admin_notices', 'shawesome_c404_render_list_header' );
+
+/**
+ * Render the header and a hint above the list of notices.
+ */
+function shawesome_c404_render_notice_list_header() {
+	$screen = get_current_screen();
+
+	if ( ! $screen || 'edit-' . SHAWESOME_C404_NOTICE_POST_TYPE !== $screen->id ) {
+		return;
+	}
+	?>
+	<div class="wrap">
+		<?php shawesome_c404_render_header( 'notices' ); ?>
+		<p class="sc404-hint"><?php esc_html_e( 'Your own short text for an archive that is shown instead of a 404 page. Leave out headings, the title of the archive is the main heading of the page.', 'shawesome-contextual-404' ); ?></p>
+	</div>
+	<?php
+}
+add_action( 'all_admin_notices', 'shawesome_c404_render_notice_list_header' );
 
 /**
  * Where each 404 page is used, according to the saved settings.
@@ -292,14 +316,15 @@ function shawesome_c404_render_list_column( $column, $post_id ) {
 add_action( 'manage_' . SHAWESOME_C404_POST_TYPE . '_posts_custom_column', 'shawesome_c404_render_list_column', 10, 2 );
 
 /**
- * Leave out the month filter on the list of 404 pages, which are few.
+ * Leave out the month filter on the lists of 404 pages and notices, which are
+ * few.
  *
  * @param bool   $disable   Whether to leave it out.
  * @param string $post_type Post type of the list.
  * @return bool
  */
 function shawesome_c404_disable_months_dropdown( $disable, $post_type ) {
-	return SHAWESOME_C404_POST_TYPE === $post_type ? true : $disable;
+	return in_array( $post_type, shawesome_c404_own_post_types(), true ) ? true : $disable;
 }
 add_filter( 'disable_months_dropdown', 'shawesome_c404_disable_months_dropdown', 10, 2 );
 

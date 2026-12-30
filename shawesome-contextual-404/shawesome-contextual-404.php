@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'SHAWESOME_C404_VERSION', '1.3.1' );
 define( 'SHAWESOME_C404_OPTION', 'shawesome_c404_settings' );
 define( 'SHAWESOME_C404_POST_TYPE', 'shawesome_404' );
+define( 'SHAWESOME_C404_NOTICE_POST_TYPE', 'shawesome_404_notice' );
 define( 'SHAWESOME_C404_DB_VERSION', '1' );
 define( 'SHAWESOME_C404_CHECK_PATH', 'shawesome-c404-check-' );
 
@@ -90,17 +91,42 @@ function shawesome_c404_taxonomies() {
 }
 
 /**
- * Register the post type of the 404 pages.
+ * Post types of the plugin: 404 pages and notices.
  *
- * It is not public, which keeps it out of sitemaps and SEO plugins, but
+ * @return string[]
+ */
+function shawesome_c404_own_post_types() {
+	return array( SHAWESOME_C404_POST_TYPE, SHAWESOME_C404_NOTICE_POST_TYPE );
+}
+
+/**
+ * Register the post types of the 404 pages and the notices.
+ *
+ * They are not public, which keeps them out of sitemaps and SEO plugins, but
  * queryable, because the previews of the block editor and Elementor need a
  * URL. Visitors get a 404 there, see shawesome_c404_template_redirect().
  */
-function shawesome_c404_register_post_type() {
+function shawesome_c404_register_post_types() {
+	$args = array(
+		'public'              => false,
+		'publicly_queryable'  => true,
+		'exclude_from_search' => true,
+		'show_ui'             => true,
+		'show_in_menu'        => false,
+		'show_in_rest'        => true,
+		'show_in_nav_menus'   => false,
+		'capability_type'     => 'page',
+		'map_meta_cap'        => true,
+		'has_archive'         => false,
+		'rewrite'             => false,
+		'delete_with_user'    => false,
+		'supports'            => array( 'title', 'editor', 'revisions', 'elementor' ),
+	);
+
 	register_post_type(
 		SHAWESOME_C404_POST_TYPE,
 		array(
-			'labels'              => array(
+			'labels' => array(
 				'name'          => __( '404 Pages', 'shawesome-contextual-404' ),
 				'singular_name' => __( '404 Page', 'shawesome-contextual-404' ),
 				'add_new_item'  => __( 'Add 404 Page', 'shawesome-contextual-404' ),
@@ -108,23 +134,24 @@ function shawesome_c404_register_post_type() {
 				'search_items'  => __( 'Search 404 Pages', 'shawesome-contextual-404' ),
 				'not_found'     => __( 'No 404 pages found.', 'shawesome-contextual-404' ),
 			),
-			'public'              => false,
-			'publicly_queryable'  => true,
-			'exclude_from_search' => true,
-			'show_ui'             => true,
-			'show_in_menu'        => false,
-			'show_in_rest'        => true,
-			'show_in_nav_menus'   => false,
-			'capability_type'     => 'page',
-			'map_meta_cap'        => true,
-			'has_archive'         => false,
-			'rewrite'             => false,
-			'delete_with_user'    => false,
-			'supports'            => array( 'title', 'editor', 'revisions', 'elementor' ),
-		)
+		) + $args
+	);
+
+	register_post_type(
+		SHAWESOME_C404_NOTICE_POST_TYPE,
+		array(
+			'labels' => array(
+				'name'          => __( 'Notices', 'shawesome-contextual-404' ),
+				'singular_name' => __( 'Notice', 'shawesome-contextual-404' ),
+				'add_new_item'  => __( 'Add Notice', 'shawesome-contextual-404' ),
+				'edit_item'     => __( 'Edit Notice', 'shawesome-contextual-404' ),
+				'search_items'  => __( 'Search Notices', 'shawesome-contextual-404' ),
+				'not_found'     => __( 'No notices found.', 'shawesome-contextual-404' ),
+			),
+		) + $args
 	);
 }
-add_action( 'init', 'shawesome_c404_register_post_type' );
+add_action( 'init', 'shawesome_c404_register_post_types' );
 
 require_once __DIR__ . '/includes/compatibility.php';
 require_once __DIR__ . '/includes/resolver.php';

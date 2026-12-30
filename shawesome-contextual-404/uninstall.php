@@ -1,6 +1,6 @@
 <?php
 /**
- * Remove the settings, the 404 pages, the statistics and the remembered
+ * Remove the settings, the 404 pages, the notices, the statistics and the remembered
  * deleted posts of every site on uninstall.
  *
  * @package Shawesome_Contextual_404
@@ -27,7 +27,7 @@ function shawesome_c404_uninstall_site() {
 
 	$pages = get_posts(
 		array(
-			'post_type'   => 'shawesome_404',
+			'post_type'   => array( 'shawesome_404', 'shawesome_404_notice' ),
 			'post_status' => array( 'publish', 'future', 'draft', 'pending', 'private', 'trash' ),
 			'numberposts' => -1,
 			'fields'      => 'ids',
