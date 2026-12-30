@@ -341,7 +341,7 @@ add_filter( 'disable_months_dropdown', 'shawesome_c404_disable_months_dropdown',
 /**
  * Render the FAQ: questions grouped by topic as cards that expand, and a
  * sidebar with help. The questions match the FAQ in readme.txt, plus which
- * 404 page a URL gets.
+ * 404 page a URL gets; the guide to good 404 pages is shorter there.
  */
 function shawesome_c404_render_faq() {
 	$test = shawesome_c404_page_url() . '#sc404-test-url';
@@ -426,6 +426,59 @@ function shawesome_c404_render_faq() {
 					'id'   => 'deleted',
 					'q'    => __( 'Which 404 page do deleted posts get?', 'shawesome-contextual-404' ),
 					'body' => array( __( 'With “Remember the terms of deleted posts” turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure /%postname%/. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored, no content. They can be deleted in Settings, optionally they are forgotten after 12 months. Turning it off deletes the stored data.', 'shawesome-contextual-404' ) ),
+				),
+			),
+		),
+		array(
+			'title' => __( 'Good 404 pages', 'shawesome-contextual-404' ),
+			'desc'  => __( 'Suggestions for the content', 'shawesome-contextual-404' ),
+			'items' => array(
+				array(
+					'id'   => 'content',
+					'q'    => __( 'What belongs on a 404 page?', 'shawesome-contextual-404' ),
+					'body' => array(
+						__( 'Suggestions, the most important first:', 'shawesome-contextual-404' ),
+						array(
+							__( '<strong>What happened</strong> – a clear heading and a short, friendly sentence, without technical terms and without blaming the visitor.', 'shawesome-contextual-404' ),
+							__( '<strong>One clear next step</strong> – a button to the matching archive or the shop, plus a link to the home page.', 'shawesome-contextual-404' ),
+							__( '<strong>Search</strong> – a search field for visitors who know what they are looking for.', 'shawesome-contextual-404' ),
+							__( '<strong>Related content</strong> – the latest posts, products or events, matching the post type of the 404 page.', 'shawesome-contextual-404' ),
+							__( '<strong>Categories</strong> – an overview for blogs and shops.', 'shawesome-contextual-404' ),
+							__( '<strong>Contact</strong> – a link to the contact page for everyone who still does not find what they need.', 'shawesome-contextual-404' ),
+						),
+						__( 'Header, navigation and footer come from your theme, you only write the content.', 'shawesome-contextual-404' ),
+					),
+				),
+				array(
+					'id'   => 'blocks',
+					'q'    => __( 'Which blocks and widgets can I use?', 'shawesome-contextual-404' ),
+					'body' => array(
+						__( 'Blocks of WordPress: “Buttons”, “Search”, “Query Loop” for posts of a certain post type, “Latest Posts”, “Categories List” and “Tag Cloud”. With WooCommerce also “Product Collection” and “Product Categories List”.', 'shawesome-contextual-404' ),
+						__( 'In Elementor, there are the WordPress widgets “Search”, “Recent Posts” and “Categories”, among others.', 'shawesome-contextual-404' ),
+					),
+				),
+				array(
+					'id'   => 'examples',
+					'q'    => __( 'What could it look like for a shop, a blog or events?', 'shawesome-contextual-404' ),
+					'body' => array(
+						__( '<strong>Shop:</strong> search, product categories, latest products. For products you no longer sell, the archive with a notice may help more than a 404 page: select a notice for the post type or the category in Settings.', 'shawesome-contextual-404' ),
+						__( '<strong>Blog:</strong> search, latest posts, categories.', 'shawesome-contextual-404' ),
+						__( '<strong>Events:</strong> a link to the archive, as the requested event may be over, and the next events if your events plugin has a block for them.', 'shawesome-contextual-404' ),
+					),
+				),
+				array(
+					'id'   => 'avoid',
+					'q'    => __( 'What should I avoid?', 'shawesome-contextual-404' ),
+					'body' => array( __( 'Redirecting every 404 error to the home page, hiding that the page is missing, media that play automatically and pop-ups. They leave visitors wondering what happened.', 'shawesome-contextual-404' ) ),
+				),
+				array(
+					'id'     => 'check',
+					'q'      => __( 'How do I check my 404 pages?', 'shawesome-contextual-404' ),
+					'body'   => array( __( '“Test URL” shows which 404 page a URL gets. Look into the 404 Log from time to time: a URL that is requested often may need a redirect to its new address instead of a 404 page, e.g. with a redirect plugin.', 'shawesome-contextual-404' ) ),
+					'action' => array(
+						'url'  => $test,
+						'text' => __( 'Test a URL', 'shawesome-contextual-404' ),
+					),
 				),
 			),
 		),

@@ -94,6 +94,10 @@ A term rule applies when the term is part of the URL, e.g. `/product-category/mu
 
 With "Remember the terms of deleted posts" turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure `/%postname%/`. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored, no content. They can be deleted in *Settings*, optionally they are forgotten after 12 months. Turning it off deletes the stored data.
 
+= What makes a good 404 page? =
+
+Say what happened in a short, friendly sentence and offer one clear next step, e.g. a button to the matching archive. A search field, related content, categories and a link to the contact page help visitors to go on. The tab *FAQ* has more suggestions, with blocks and examples for shops, blogs and events.
+
 = Does it work in a multisite network? =
 
 Yes. Each site has its own 404 pages, rules and statistics. Activated for the network, the network admin shows a network log of all sites. On uninstall, the data of every site is removed.
