@@ -193,10 +193,38 @@ function shawesome_c404_loop_start_notice( $query ) {
 }
 
 /**
+ * Default styles of the notice, which follow the font and the text color of
+ * the theme: values of the custom properties --sc404-* in notice.css.
+ *
+ * @return array<string, string> Property without the prefix => CSS value.
+ */
+function shawesome_c404_notice_styles() {
+	return array(
+		'bg'        => 'color-mix(in srgb, currentColor 6%, transparent)',
+		'border'    => 'color-mix(in srgb, currentColor 24%, transparent)',
+		'color'     => 'currentColor',
+		'accent'    => 'currentColor', // Link underline, focus ring.
+		'radius'    => '4px',
+		'padding'   => '0.875em 1em',
+		'gap'       => '0.75em',
+		'margin'    => '0 0 1.5em',
+		'max-width' => 'none',
+	);
+}
+
+/**
  * Style and close button of the notice.
  */
 function shawesome_c404_enqueue_notice() {
 	wp_enqueue_style( 'shawesome-c404-notice', plugins_url( 'notice.css', __FILE__ ), array(), SHAWESOME_C404_VERSION );
+
+	$css = '';
+	foreach ( shawesome_c404_notice_styles() as $name => $value ) {
+		$css .= '--sc404-' . $name . ':' . $value . ';';
+	}
+	// Without specificity, so that a theme can override the defaults.
+	wp_add_inline_style( 'shawesome-c404-notice', ':where(.sc404-notice){' . $css . '}' );
+
 	wp_enqueue_script(
 		'shawesome-c404-notice',
 		plugins_url( 'notice.js', __FILE__ ),

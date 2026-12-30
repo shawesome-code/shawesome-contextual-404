@@ -1,18 +1,10 @@
 /*!
  * shawesome Contextual 404 – notice banner
  * Theme-neutral, non-modal. Inherits font + colour from the theme.
- * Override any --sc404-* property on .sc404-notice (or :root) to adapt it.
+ * Reads the --sc404-* properties, their defaults are in
+ * shawesome_c404_notice_styles(). Set them on .sc404-notice to adapt it.
  */
 .sc404-notice {
-	--sc404-bg: rgba(128, 128, 128, 0.08);           /* fallback, refined below */
-	--sc404-border: rgba(128, 128, 128, 0.35);
-	--sc404-accent: currentColor;                     /* link underline, focus ring */
-	--sc404-radius: 4px;
-	--sc404-padding: 0.875em 1em;
-	--sc404-gap: 0.75em;
-	--sc404-margin: 0 0 1.5em;
-	--sc404-max-width: none;
-
 	box-sizing: border-box;
 	display: flex;
 	align-items: flex-start;
@@ -23,15 +15,16 @@
 	background: var(--sc404-bg);
 	border: 1px solid var(--sc404-border);
 	border-radius: var(--sc404-radius);
-	color: inherit;
+	color: var(--sc404-color);
 	font: inherit;
 	line-height: 1.5;
 }
 
-@supports (color: color-mix(in srgb, red 50%, transparent)) {
+/* Browsers without color-mix(), which the defaults use */
+@supports not (color: color-mix(in srgb, red 50%, transparent)) {
 	.sc404-notice {
-		--sc404-bg: color-mix(in srgb, currentColor 6%, transparent);
-		--sc404-border: color-mix(in srgb, currentColor 24%, transparent);
+		--sc404-bg: rgba(128, 128, 128, 0.08);
+		--sc404-border: rgba(128, 128, 128, 0.35);
 	}
 }
 
