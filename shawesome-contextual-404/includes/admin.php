@@ -423,6 +423,18 @@ function shawesome_c404_render_faq() {
 					),
 				),
 				array(
+					'id'     => 'archive',
+					'q'      => __( 'Can visitors see the archive instead of a 404 page?', 'shawesome-contextual-404' ),
+					'body'   => array(
+						__( 'Yes, for post types with an archive and for term rules. Create a notice in the tab “Notices” and select it in Settings under “Archive with notice”. The URL and the status 404 stay the same. If the archive is empty or the notice is not published, the default 404 page is shown.', 'shawesome-contextual-404' ),
+						__( 'Posts and pages have no archive of this kind, but a term rule works for the categories of posts.', 'shawesome-contextual-404' ),
+					),
+					'action' => array(
+						'url'  => admin_url( 'edit.php?post_type=' . SHAWESOME_C404_NOTICE_POST_TYPE ),
+						'text' => __( 'Notices', 'shawesome-contextual-404' ),
+					),
+				),
+				array(
 					'id'   => 'deleted',
 					'q'    => __( 'Which 404 page do deleted posts get?', 'shawesome-contextual-404' ),
 					'body' => array( __( 'With “Remember the terms of deleted posts” turned on, the URL of a deleted post gets the 404 page of its terms and post type, also with the permalink structure /%postname%/. For posts in the trash, drafts and private posts nothing is stored. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored, no content. They can be deleted in Settings, optionally they are forgotten after 12 months. Turning it off deletes the stored data.', 'shawesome-contextual-404' ) ),
@@ -532,7 +544,7 @@ function shawesome_c404_render_faq() {
 					'body' => array(
 						sprintf(
 							/* translators: 1: Yoast SEO, 2: Rank Math SEO, 3: All in One SEO, each a link to the plugin */
-							__( 'Tested with %1$s, %2$s and %3$s: the 404 pages are not in their sitemaps, and the error page gets their title for a 404 error, noindex and no canonical URL.', 'shawesome-contextual-404' ),
+							__( 'Tested with %1$s, %2$s and %3$s: the 404 pages are not in their sitemaps, and the error page, also an archive with notice, gets their title for a 404 error, noindex and no canonical URL.', 'shawesome-contextual-404' ),
 							$plugin( 'wordpress-seo', 'Yoast SEO' ),
 							$plugin( 'seo-by-rank-math', 'Rank Math SEO' ),
 							$plugin( 'all-in-one-seo-pack', 'All in One SEO' )
@@ -542,7 +554,7 @@ function shawesome_c404_render_faq() {
 				array(
 					'id'   => 'uninstall',
 					'q'    => __( 'What happens on uninstall?', 'shawesome-contextual-404' ),
-					'body' => array( __( 'The settings, all 404 pages, the statistics and the remembered deleted posts are deleted.', 'shawesome-contextual-404' ) ),
+					'body' => array( __( 'The settings, all 404 pages and notices, the statistics and the remembered deleted posts are deleted.', 'shawesome-contextual-404' ) ),
 				),
 			),
 		),

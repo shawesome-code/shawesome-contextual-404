@@ -34,6 +34,10 @@ With the permalink structure `/%postname%/`, posts and pages both live in the ro
 
 The field *Test URL* below the path rules shows which 404 page a URL would get, with the values not yet saved.
 
+**Archive with notice**
+
+Instead of a 404 page, visitors can see the matching archive with a short notice above it, e.g. the category "Mugs" for a mug you no longer sell. Write the notice in the tab *Notices*, with the block editor or with Elementor, and select it in *Settings* for a post type with an archive or in a term rule. The URL and the status 404 stay the same, there is no redirect. Visitors can close the notice. If the archive is empty or the notice is not published, the default 404 page is shown.
+
 **Deleted posts**
 
 With *Remember the terms of deleted posts* turned on, the URL of a deleted post gets the 404 page of its terms and post type, e.g. a deleted product of the category "Mugs". Posts in the trash, drafts and private posts are recognized without stored data. For published posts deleted permanently, a hash of the slug, the post type, the term IDs and the date are stored in a table of their own, no content. Only posts deleted after turning it on are known. *Settings* shows how many posts are remembered and can delete them. With *Forget deleted posts after 12 months* turned on, older entries are no longer used and are deleted. Turning the option off deletes the table.
@@ -44,7 +48,7 @@ The response keeps the status 404 and carries an `X-Robots-Tag: noindex` header.
 
 **Languages**
 
-404 pages can be translated with Polylang. Select a 404 page in any language, the plugin shows its translation in the current language. Language prefixes are not part of the paths in your rules. The language switcher leads to the home page of a language.
+404 pages and notices can be translated with Polylang. Select one in any language, the plugin shows its translation in the current language. Language prefixes are not part of the paths in your rules. The language switcher leads to the home page of a language.
 
 **Statistics**
 
@@ -67,6 +71,7 @@ The tab *FAQ* explains which 404 page a URL gets and answers the questions of th
 * Filter `shawesome_c404_page_id` – change the 404 page of a request.
 * Filter `shawesome_c404_log_limit` – change the number of rows a month holds.
 * Template `single-shawesome_404.php` in a theme – replaces the page template for 404 pages.
+* Custom properties `--sc404-*` on `.sc404-notice` in the CSS of a theme – change the colors and spacing of the notice.
 * All callbacks are named functions and can be removed with `remove_action()` / `remove_filter()`.
 
 == Installation ==
@@ -98,6 +103,10 @@ With "Remember the terms of deleted posts" turned on, the URL of a deleted post 
 
 Say what happened in a short, friendly sentence and offer one clear next step, e.g. a button to the matching archive. A search field, related content, categories and a link to the contact page help visitors to go on. The tab *FAQ* has more suggestions, with blocks and examples for shops, blogs and events.
 
+= Can visitors see the archive instead of a 404 page? =
+
+Yes, for post types with an archive and for term rules. Create a notice in the tab *Notices* and select it in *Settings* under "Archive with notice". The URL and the status 404 stay the same. If the archive is empty or the notice is not published, the default 404 page is shown. Posts and pages have no archive of this kind, but a term rule works for the categories of posts.
+
 = Does it work in a multisite network? =
 
 Yes. Each site has its own 404 pages, rules and statistics. Activated for the network, the network admin shows a network log of all sites. On uninstall, the data of every site is removed.
@@ -116,11 +125,11 @@ Yes. Redirects of other plugins take precedence over the 404 pages, and their 40
 
 = Does it work with SEO plugins? =
 
-Tested with [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/), [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) and [All in One SEO](https://wordpress.org/plugins/all-in-one-seo-pack/): the 404 pages are not in their sitemaps, and the error page gets their title for a 404 error, noindex and no canonical URL.
+Tested with [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/), [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) and [All in One SEO](https://wordpress.org/plugins/all-in-one-seo-pack/): the 404 pages are not in their sitemaps, and the error page, also an archive with notice, gets their title for a 404 error, noindex and no canonical URL.
 
 = What happens on uninstall? =
 
-The settings, all 404 pages, the statistics and the remembered deleted posts are deleted.
+The settings, all 404 pages and notices, the statistics and the remembered deleted posts are deleted.
 
 == Screenshots ==
 

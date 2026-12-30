@@ -20,6 +20,10 @@ With the permalink structure `/%postname%/`, a URL such as `/xyz` does not revea
 
 The main query is replaced by the 404 page, so that themes and page builders render it like any other page. The status stays 404, the response carries `X-Robots-Tag: noindex`, and while the `<head>` is printed the query reports a 404, so that SEO plugins handle the request as an error page.
 
+## Archive with notice
+
+A post type with an archive or a term rule can be set to a notice instead of a 404 page. The main query is then replaced by the archive, with the notice above it and without a redirect; the URL and the status 404 stay the same. Notices are a post type of their own, edited like 404 pages. If the archive is empty or the notice is not published, the default 404 page is shown.
+
 ## Statistics
 
 404 errors are counted per month, by the path rule or post type that applied, otherwise as "Default". A dashboard widget shows the current month as a bar by category, the tab *404 Log* shows the last 12 months, together or one by one, with the most frequent URLs.
@@ -30,7 +34,7 @@ In a multisite network with the plugin activated for the network, the network ad
 
 ## Polylang
 
-404 pages are translatable. The translation in the current language is shown, language prefixes are not part of the paths in the rules, and the language switcher leads to the home page of a language.
+404 pages and notices are translatable. The translation in the current language is shown, language prefixes are not part of the paths in the rules, and the language switcher leads to the home page of a language.
 
 ## For developers
 
@@ -38,6 +42,7 @@ In a multisite network with the plugin activated for the network, the network ad
 - Filter `shawesome_c404_log_limit` – number of rows a month holds
 - Table `{prefix}shawesome_c404_log` – statistics
 - Template `single-shawesome_404.php` in a theme – replaces the page template for 404 pages
+- Custom properties `--sc404-*` on `.sc404-notice` in the CSS of a theme – colors and spacing of the notice
 - Option `shawesome_c404_settings` – assignments and path rules
 
 ## Requirements
