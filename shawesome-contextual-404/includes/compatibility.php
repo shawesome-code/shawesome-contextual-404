@@ -51,9 +51,9 @@ function shawesome_c404_default_language() {
 }
 
 /**
- * Translation of a 404 page.
+ * Translation of a 404 page or a notice.
  *
- * @param int    $page_id  404 page.
+ * @param int    $page_id  404 page or notice.
  * @param string $language Language slug, empty for the current language.
  * @return int The published translation, otherwise the page itself.
  */
@@ -61,7 +61,7 @@ function shawesome_c404_translate( $page_id, $language = '' ) {
 	if ( function_exists( 'pll_get_post' ) ) {
 		$translated = (int) pll_get_post( $page_id, $language );
 	} else {
-		$translated = (int) apply_filters( 'wpml_object_id', $page_id, SHAWESOME_C404_POST_TYPE, true, '' === $language ? null : $language );
+		$translated = (int) apply_filters( 'wpml_object_id', $page_id, get_post_type( $page_id ), true, '' === $language ? null : $language );
 	}
 
 	return 'publish' === get_post_status( $translated ) ? $translated : $page_id;
@@ -130,19 +130,26 @@ function shawesome_c404_wpml_languages( $languages ) {
 add_filter( 'icl_ls_languages', 'shawesome_c404_wpml_languages' );
 
 /**
- * Load the Elementor styles of the 404 page in the <head>. Elementor decides
- * this at 'template_redirect', before the 404 page replaces the query.
+ * Load the Elementor styles of the 404 page or the notice in the <head>.
+ * Elementor decides this at 'template_redirect', before the plugin replaces
+ * the query.
+ *
+ * @param int $post_id 404 page or notice.
+ * @return bool Whether it is built with Elementor.
  */
-function shawesome_c404_elementor_enqueue_styles() {
+function shawesome_c404_elementor_enqueue_styles( $post_id ) {
 	if ( ! did_action( 'elementor/loaded' ) ) {
-		return;
+		return false;
 	}
 
-	$document = \Elementor\Plugin::$instance->documents->get( get_the_ID() );
+	$document = \Elementor\Plugin::$instance->documents->get( $post_id );
 
 	if ( $document && $document->is_built_with_elementor() ) {
 		add_action( 'wp_enqueue_scripts', array( \Elementor\Plugin::$instance->frontend, 'enqueue_styles' ), \Elementor\Frontend::ENQUEUED_STYLES_PRIORITY );
+		return true;
 	}
+
+	return false;
 }
 
 /**

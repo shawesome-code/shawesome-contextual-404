@@ -221,16 +221,24 @@ function shawesome_c404_render_notice_list_header() {
 	?>
 	<div class="wrap">
 		<?php shawesome_c404_render_header( 'notices' ); ?>
-		<p class="sc404-hint"><?php esc_html_e( 'Your own short text for an archive that is shown instead of a 404 page. Leave out headings, the title of the archive is the main heading of the page.', 'shawesome-contextual-404' ); ?></p>
+		<p class="sc404-hint">
+			<?php
+			printf(
+				/* translators: %s: link to the tab Settings */
+				esc_html__( 'Your own short text for an archive that is shown instead of a 404 page. Leave out headings, the title of the archive is the main heading of the page. Where it applies is set under %s.', 'shawesome-contextual-404' ),
+				'<a href="' . esc_url( shawesome_c404_page_url() ) . '">' . esc_html__( 'Settings', 'shawesome-contextual-404' ) . '</a>'
+			);
+			?>
+		</p>
 	</div>
 	<?php
 }
 add_action( 'all_admin_notices', 'shawesome_c404_render_notice_list_header' );
 
 /**
- * Where each 404 page is used, according to the saved settings.
+ * Where each 404 page and notice is used, according to the saved settings.
  *
- * @return array<int, string[]> 404 page => labels.
+ * @return array<int, string[]> 404 page or notice => labels.
  */
 function shawesome_c404_page_usages() {
 	$settings   = shawesome_c404_get_settings();
@@ -263,7 +271,7 @@ function shawesome_c404_page_usages() {
 }
 
 /**
- * Add the column "Used for" to the list of 404 pages.
+ * Add the column "Used for" to the lists of 404 pages and notices.
  *
  * @param string[] $columns Columns.
  * @return string[]
@@ -281,12 +289,13 @@ function shawesome_c404_list_columns( $columns ) {
 	return $result;
 }
 add_filter( 'manage_' . SHAWESOME_C404_POST_TYPE . '_posts_columns', 'shawesome_c404_list_columns' );
+add_filter( 'manage_' . SHAWESOME_C404_NOTICE_POST_TYPE . '_posts_columns', 'shawesome_c404_list_columns' );
 
 /**
  * Render the column "Used for".
  *
  * @param string $column  Column.
- * @param int    $post_id 404 page.
+ * @param int    $post_id 404 page or notice.
  */
 function shawesome_c404_render_list_column( $column, $post_id ) {
 	static $usages = null;
@@ -314,6 +323,7 @@ function shawesome_c404_render_list_column( $column, $post_id ) {
 	}
 }
 add_action( 'manage_' . SHAWESOME_C404_POST_TYPE . '_posts_custom_column', 'shawesome_c404_render_list_column', 10, 2 );
+add_action( 'manage_' . SHAWESOME_C404_NOTICE_POST_TYPE . '_posts_custom_column', 'shawesome_c404_render_list_column', 10, 2 );
 
 /**
  * Leave out the month filter on the lists of 404 pages and notices, which are
@@ -685,14 +695,14 @@ function shawesome_c404_term_of_rule( $rule ) {
  * its ID, so that renaming it keeps the rule.
  *
  * @param array $rule Posted rule.
- * @return array|null Rule, null if the term does not exist or the 404 page
- *                    is missing.
+ * @return array|null Rule, null if the term does not exist or the 404 page or
+ *                    notice is missing.
  */
 function shawesome_c404_sanitize_term_rule( $rule ) {
 	$term = shawesome_c404_term_of_rule( $rule );
 	$page = isset( $rule['page'] ) ? absint( $rule['page'] ) : 0;
 
-	if ( ! $term || ! shawesome_c404_is_404_page( $page ) ) {
+	if ( ! $term || ( ! shawesome_c404_is_404_page( $page ) && ! shawesome_c404_is_notice( $page ) ) ) {
 		return null;
 	}
 
@@ -719,9 +729,9 @@ function shawesome_c404_sanitize_settings( $posted ) {
 	$fallback     = isset( $posted['fallback'] ) ? absint( $posted['fallback'] ) : 0;
 
 	$post_types = array();
-	foreach ( array_keys( shawesome_c404_post_types() ) as $name ) {
+	foreach ( shawesome_c404_post_types() as $name => $object ) {
 		$page = isset( $posted_types[ $name ] ) ? absint( $posted_types[ $name ] ) : 0;
-		if ( shawesome_c404_is_404_page( $page ) ) {
+		if ( shawesome_c404_is_404_page( $page ) || ( $object->has_archive && shawesome_c404_is_notice( $page ) ) ) {
 			$post_types[ $name ] = $page;
 		}
 	}
@@ -857,14 +867,40 @@ function shawesome_c404_describe_url( $url, $settings ) {
 	$language = false !== $segment && in_array( $segment, array_map( 'strtolower', shawesome_c404_languages() ), true ) ? $segment : '';
 	$match    = shawesome_c404_find_match( shawesome_c404_strip_language( $request, $language ), shawesome_c404_query_vars_from_path( $request ), $settings );
 	// Without a language prefix, the URL is in the default language.
-	$page = $match['page'] ? get_the_title( shawesome_c404_translate( $match['page'], '' !== $language ? $language : shawesome_c404_default_language() ) ) : __( 'Theme 404 page', 'shawesome-contextual-404' );
+	$language = '' !== $language ? $language : shawesome_c404_default_language();
+
+	if ( $match['notice'] && shawesome_c404_archive_has_posts( $match['archive'] ) ) {
+		/* translators: %s: title of the notice */
+		$page = sprintf( __( 'Archive with notice: %s', 'shawesome-contextual-404' ), get_the_title( shawesome_c404_translate( $match['notice'], $language ) ) );
+	} else {
+		$page = $match['page'] ? get_the_title( shawesome_c404_translate( $match['page'], $language ) ) : __( 'Theme 404 page', 'shawesome-contextual-404' );
+	}
 
 	return sprintf(
-		/* translators: 1: category such as "Posts" or "Rule: shop", 2: title of the 404 page */
+		/* translators: 1: category such as "Posts" or "Rule: shop", 2: title of the 404 page or "Archive with notice: Sold out" */
 		__( '%1$s → %2$s', 'shawesome-contextual-404' ),
 		shawesome_c404_category_label( $match['category'] ),
 		$page
 	);
+}
+
+/**
+ * Whether an archive has published posts. An empty archive is not shown.
+ *
+ * @param array $archive Query vars of the archive.
+ * @return bool
+ */
+function shawesome_c404_archive_has_posts( $archive ) {
+	$query = new WP_Query(
+		$archive + array(
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
+	);
+
+	return $query->have_posts();
 }
 
 /**
@@ -911,7 +947,8 @@ function shawesome_c404_ajax_test() {
 add_action( 'wp_ajax_shawesome_c404_test', 'shawesome_c404_ajax_test' );
 
 /**
- * Render a selection of the 404 pages.
+ * Render a selection of the 404 pages and, where an archive can be shown, the
+ * notices.
  *
  * @param string    $name     Field name.
  * @param int       $selected Selected page.
@@ -919,13 +956,26 @@ add_action( 'wp_ajax_shawesome_c404_test', 'shawesome_c404_ajax_test' );
  * @param string    $none     Label of the empty option.
  * @param string    $label    Accessible name, empty if a label element names it.
  * @param string    $id       ID, empty for none.
+ * @param WP_Post[] $notices  Notices.
  */
-function shawesome_c404_render_select( $name, $selected, $pages, $none, $label = '', $id = '' ) {
+function shawesome_c404_render_select( $name, $selected, $pages, $none, $label = '', $id = '', $notices = array() ) {
+	$groups = array(
+		__( '404 page', 'shawesome-contextual-404' ) => $pages,
+		__( 'Archive with notice', 'shawesome-contextual-404' ) => $notices,
+	);
 	?>
 	<select name="<?php echo esc_attr( $name ); ?>"<?php echo $id ? ' id="' . esc_attr( $id ) . '"' : ''; ?><?php echo $label ? ' aria-label="' . esc_attr( $label ) . '"' : ''; ?>>
 		<option value="0"><?php echo esc_html( $none ); ?></option>
-		<?php foreach ( $pages as $page ) : ?>
-			<option value="<?php echo esc_attr( (string) $page->ID ); ?>" <?php selected( $selected, $page->ID ); ?>><?php echo esc_html( get_the_title( $page ) ); ?></option>
+		<?php foreach ( array_filter( $groups ) as $group => $posts ) : ?>
+			<?php if ( $notices ) : ?>
+				<optgroup label="<?php echo esc_attr( $group ); ?>">
+			<?php endif; ?>
+			<?php foreach ( $posts as $post ) : ?>
+				<option value="<?php echo esc_attr( (string) $post->ID ); ?>" <?php selected( $selected, $post->ID ); ?>><?php echo esc_html( get_the_title( $post ) ); ?></option>
+			<?php endforeach; ?>
+			<?php if ( $notices ) : ?>
+				</optgroup>
+			<?php endif; ?>
 		<?php endforeach; ?>
 	</select>
 	<?php
@@ -967,8 +1017,9 @@ function shawesome_c404_render_path_rule( $key, $rule, $pages ) {
  * @param array     $rule       Term rule.
  * @param WP_Post[] $pages      404 pages.
  * @param string[]  $taxonomies Labels by taxonomy.
+ * @param WP_Post[] $notices    Notices.
  */
-function shawesome_c404_render_term_rule( $key, $rule, $pages, $taxonomies ) {
+function shawesome_c404_render_term_rule( $key, $rule, $pages, $taxonomies, $notices ) {
 	$name = 'terms[' . $key . ']';
 	$term = $rule['term'] ? get_term( (int) $rule['term'], $rule['taxonomy'] ) : null;
 	?>
@@ -982,7 +1033,7 @@ function shawesome_c404_render_term_rule( $key, $rule, $pages, $taxonomies ) {
 		<span class="sc404-pattern">
 			<input type="text" class="code" name="<?php echo esc_attr( $name ); ?>[slug]" value="<?php echo esc_attr( $term instanceof WP_Term ? $term->slug : '' ); ?>" placeholder="mugs" aria-label="<?php esc_attr_e( 'Slug of the term', 'shawesome-contextual-404' ); ?>" aria-invalid="false">
 		</span>
-		<?php shawesome_c404_render_select( $name . '[page]', (int) $rule['page'], $pages, __( 'Select page…', 'shawesome-contextual-404' ), __( '404 page', 'shawesome-contextual-404' ) ); ?>
+		<?php shawesome_c404_render_select( $name . '[page]', (int) $rule['page'], $pages, __( 'Select…', 'shawesome-contextual-404' ), __( '404 page or notice', 'shawesome-contextual-404' ), '', $notices ); ?>
 		<?php shawesome_c404_render_rule_actions(); ?>
 		<span class="sc404-rule__error" id="<?php echo esc_attr( 'sc404-terms-error-' . $key ); ?>" hidden><?php esc_html_e( 'Unknown term in this taxonomy.', 'shawesome-contextual-404' ); ?></span>
 	</li>
@@ -1097,16 +1148,15 @@ function shawesome_c404_redirect_target() {
  */
 function shawesome_c404_render_settings( $saved ) {
 	$settings = shawesome_c404_get_settings();
-	$pages    = get_posts(
-		array(
-			'post_type'   => SHAWESOME_C404_POST_TYPE,
-			'post_status' => 'publish',
-			'numberposts' => -1,
-			'orderby'     => 'title',
-			'order'       => 'ASC',
-			'lang'        => '', // Polylang: every language, translations are resolved on output.
-		)
+	$query    = array(
+		'post_status' => 'publish',
+		'numberposts' => -1,
+		'orderby'     => 'title',
+		'order'       => 'ASC',
+		'lang'        => '', // Polylang: every language, translations are resolved on output.
 	);
+	$pages    = get_posts( array( 'post_type' => SHAWESOME_C404_POST_TYPE ) + $query );
+	$notices  = get_posts( array( 'post_type' => SHAWESOME_C404_NOTICE_POST_TYPE ) + $query );
 
 	$descriptions = array(
 		'post' => __( 'Categories, tags, date archives and post URLs the permalink structure identifies, e.g. /2026/10/xyz.', 'shawesome-contextual-404' ),
@@ -1166,7 +1216,7 @@ function shawesome_c404_render_settings( $saved ) {
 		<?php wp_nonce_field( 'shawesome_c404_save' ); ?>
 
 		<section class="sc404-card">
-			<?php shawesome_c404_render_card_head( __( '1 · By post type', 'shawesome-contextual-404' ), __( 'Applies to URLs below the URL prefix, the archive and the taxonomies of a post type. A taxonomy can have a 404 page of its own for its archives.', 'shawesome-contextual-404' ) ); ?>
+			<?php shawesome_c404_render_card_head( __( '1 · By post type', 'shawesome-contextual-404' ), __( 'Applies to URLs below the URL prefix, the archive and the taxonomies of a post type. A taxonomy can have a 404 page of its own for its archives. For a post type with an archive, a notice can be selected instead: visitors then see the archive with the notice, or the default 404 page if the archive is empty.', 'shawesome-contextual-404' ) ); ?>
 			<div class="sc404-types">
 				<div class="sc404-type-group">
 					<div class="sc404-type">
@@ -1196,7 +1246,7 @@ function shawesome_c404_render_settings( $saved ) {
 								<label for="sc404-type-<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $object->labels->name ); ?></label>
 								<p><?php echo esc_html( $description ); ?></p>
 							</div>
-							<?php shawesome_c404_render_select( 'post_types[' . $name . ']', isset( $settings['post_types'][ $name ] ) ? (int) $settings['post_types'][ $name ] : 0, $pages, __( 'Same as “Default”', 'shawesome-contextual-404' ), '', 'sc404-type-' . $name ); ?>
+							<?php shawesome_c404_render_select( 'post_types[' . $name . ']', isset( $settings['post_types'][ $name ] ) ? (int) $settings['post_types'][ $name ] : 0, $pages, __( 'Same as “Default”', 'shawesome-contextual-404' ), '', 'sc404-type-' . $name, $object->has_archive ? $notices : array() ); ?>
 						</div>
 						<?php if ( isset( $type_taxonomies[ $name ] ) ) : ?>
 						<div class="sc404-type-taxonomies">
@@ -1232,7 +1282,7 @@ function shawesome_c404_render_settings( $saved ) {
 			<?php
 			shawesome_c404_render_card_head(
 				__( '2 · By term', 'shawesome-contextual-404' ),
-				__( 'Take precedence over taxonomies and post types. A rule applies to the archive of the term and its children, to URLs that contain the term, e.g. /shop/mugs/xyz, and to remembered posts of the term. Checked from top to bottom – the first match wins.', 'shawesome-contextual-404' ),
+				__( 'Take precedence over taxonomies and post types. A rule applies to the archive of the term and its children, to URLs that contain the term, e.g. /shop/mugs/xyz, and to remembered posts of the term. With a notice, visitors see the archive of the term, or the default 404 page if it is empty. Checked from top to bottom – the first match wins.', 'shawesome-contextual-404' ),
 				function () {
 					echo '<button type="button" class="button" id="sc404-add-term" data-add="sc404-terms">' . esc_html__( '+ Add rule', 'shawesome-contextual-404' ) . '</button>';
 				}
@@ -1251,12 +1301,12 @@ function shawesome_c404_render_settings( $saved ) {
 			<ol class="sc404-rules" id="sc404-terms" data-name="terms" data-template="sc404-term-template">
 				<?php
 				foreach ( $settings['terms'] as $index => $rule ) {
-					shawesome_c404_render_term_rule( (string) $index, $rule, $pages, $taxonomy_labels );
+					shawesome_c404_render_term_rule( (string) $index, $rule, $pages, $taxonomy_labels, $notices );
 				}
 				?>
 			</ol>
 			<template id="sc404-term-template">
-				<?php shawesome_c404_render_term_rule( '__key__', $empty_term_rule, $pages, $taxonomy_labels ); ?>
+				<?php shawesome_c404_render_term_rule( '__key__', $empty_term_rule, $pages, $taxonomy_labels, $notices ); ?>
 			</template>
 		</section>
 

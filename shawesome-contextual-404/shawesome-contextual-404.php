@@ -33,13 +33,13 @@ define( 'SHAWESOME_C404_CHECK_PATH', 'shawesome-c404-check-' );
 /**
  * Settings, merged with the defaults.
  *
- * - post_types: 404 page per post type.
+ * - post_types: 404 page or notice per post type.
  * - taxonomies: 404 page per taxonomy, for its archives.
  * - fallback: default 404 page, 0 keeps the 404 page of the theme.
  * - paths: rules with type ('prefix' or 'regex'), pattern and page, in order
  *   of precedence.
- * - terms: rules with taxonomy, term ID and page, in order of precedence. A
- *   rule also applies to the children of its term.
+ * - terms: rules with taxonomy, term ID and page (404 page or notice), in order
+ *   of precedence. A rule also applies to the children of its term.
  * - remember: whether the terms of deleted posts are kept, see removed.php.
  * - expire: whether they are forgotten after SHAWESOME_C404_REMOVED_LIFETIME.
  * - logging: whether 404 errors are counted.

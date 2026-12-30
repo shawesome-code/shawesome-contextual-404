@@ -123,7 +123,7 @@ function shawesome_c404_template_redirect() {
 	add_action( 'wp_enqueue_scripts', 'shawesome_c404_report_404', PHP_INT_MAX );
 	add_action( 'wp_head', 'shawesome_c404_report_page', PHP_INT_MAX );
 
-	shawesome_c404_elementor_enqueue_styles();
+	shawesome_c404_elementor_enqueue_styles( $page_id );
 }
 add_action( 'template_redirect', 'shawesome_c404_template_redirect', PHP_INT_MAX );
 

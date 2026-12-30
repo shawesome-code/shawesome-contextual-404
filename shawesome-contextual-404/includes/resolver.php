@@ -341,25 +341,54 @@ function shawesome_c404_is_404_page( $page_id ) {
 }
 
 /**
+ * Whether a post is a notice.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function shawesome_c404_is_notice( $post_id ) {
+	return SHAWESOME_C404_NOTICE_POST_TYPE === get_post_type( $post_id );
+}
+
+/**
+ * Result of a match. A setting contains the ID of a 404 page or of a notice.
+ * With a notice, the archive is shown instead of a 404 page; the default 404
+ * page steps in if there is no archive or the notice is not published.
+ *
+ * @param int    $post_id  Configured 404 page or notice.
+ * @param string $category Category of the statistics.
+ * @param array  $settings Settings.
+ * @param array  $archive  Query vars of the matching archive.
+ * @return array{page: int, category: string, notice: int, archive: array}
+ *               404 page, 0 if none; notice, 0 to show the 404 page.
+ */
+function shawesome_c404_match( $post_id, $category, $settings, $archive = array() ) {
+	$is_notice = shawesome_c404_is_notice( $post_id );
+
+	return array(
+		'page'     => $is_notice ? (int) $settings['fallback'] : $post_id,
+		'category' => $category,
+		'notice'   => $is_notice && $archive && 'publish' === get_post_status( $post_id ) ? $post_id : 0,
+		'archive'  => $archive,
+	);
+}
+
+/**
  * 404 page configured for a path and the category the statistics count the
  * request in: the path rule or post type that applies, otherwise the default.
  *
  * @param string $path     Requested path.
  * @param array  $vars     Query vars of the main query before they were parsed.
  * @param array  $settings Settings, see shawesome_c404_get_settings().
- * @return array{page: int, category: string, archive: array} 404 page, 0 if
- *               none, category 'rule:<pattern>', 'term:<id>',
- *               'taxonomy:<name>', 'post_type:<name>' or 'default', and the
- *               query vars of the matching archive, empty if none.
+ * @return array{page: int, category: string, notice: int, archive: array} See
+ *               shawesome_c404_match(). Category 'rule:<pattern>',
+ *               'term:<id>', 'taxonomy:<name>', 'post_type:<name>' or
+ *               'default'.
  */
 function shawesome_c404_find_match( $path, $vars, $settings ) {
 	$rule = shawesome_c404_match_path_rules( $settings['paths'], $path );
 	if ( $rule ) {
-		return array(
-			'page'     => (int) $rule['page'],
-			'category' => 'rule:' . $rule['pattern'],
-			'archive'  => array(),
-		);
+		return shawesome_c404_match( (int) $rule['page'], 'rule:' . $rule['pattern'], $settings );
 	}
 
 	$removed = $settings['remember'] ? shawesome_c404_find_removed( $vars ) : null;
@@ -368,23 +397,15 @@ function shawesome_c404_find_match( $path, $vars, $settings ) {
 		$terms = shawesome_c404_terms_from_query( $vars );
 		$rule  = shawesome_c404_match_term_rules( $settings['terms'], $removed ? array_merge( $terms, $removed['terms'] ) : $terms );
 		if ( $rule ) {
-			return array(
-				'page'     => (int) $rule['page'],
-				'category' => 'term:' . $rule['term'],
-				'archive'  => shawesome_c404_term_archive( get_term( shawesome_c404_translate_term( (int) $rule['term'], $rule['taxonomy'] ), $rule['taxonomy'] ) ),
-			);
+			$term = get_term( shawesome_c404_translate_term( (int) $rule['term'], $rule['taxonomy'] ), $rule['taxonomy'] );
+
+			return shawesome_c404_match( (int) $rule['page'], 'term:' . $rule['term'], $settings, shawesome_c404_term_archive( $term ) );
 		}
 	}
 
 	$taxonomy = shawesome_c404_taxonomy_from_query( $vars );
 	if ( '' !== $taxonomy && ! empty( $settings['taxonomies'][ $taxonomy ] ) ) {
-		$terms = wp_list_filter( shawesome_c404_terms_from_query( $vars ), array( 'taxonomy' => $taxonomy ) );
-
-		return array(
-			'page'     => (int) $settings['taxonomies'][ $taxonomy ],
-			'category' => 'taxonomy:' . $taxonomy,
-			'archive'  => $terms ? shawesome_c404_term_archive( reset( $terms ) ) : array(),
-		);
+		return shawesome_c404_match( (int) $settings['taxonomies'][ $taxonomy ], 'taxonomy:' . $taxonomy, $settings );
 	}
 
 	$post_types   = $removed ? array( $removed['post_type'] ) : array();
@@ -399,19 +420,11 @@ function shawesome_c404_find_match( $path, $vars, $settings ) {
 		if ( ! empty( $settings['post_types'][ $post_type ] ) ) {
 			$object = get_post_type_object( $post_type );
 
-			return array(
-				'page'     => (int) $settings['post_types'][ $post_type ],
-				'category' => 'post_type:' . $post_type,
-				'archive'  => $object && $object->has_archive ? array( 'post_type' => $post_type ) : array(),
-			);
+			return shawesome_c404_match( (int) $settings['post_types'][ $post_type ], 'post_type:' . $post_type, $settings, $object && $object->has_archive ? array( 'post_type' => $post_type ) : array() );
 		}
 	}
 
-	return array(
-		'page'     => (int) $settings['fallback'],
-		'category' => 'default',
-		'archive'  => array(),
-	);
+	return shawesome_c404_match( (int) $settings['fallback'], 'default', $settings );
 }
 
 /**

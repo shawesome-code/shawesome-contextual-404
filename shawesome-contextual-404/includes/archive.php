@@ -2,9 +2,8 @@
 /**
  * Show the matching archive with a notice instead of a 404 page.
  *
- * Prototype: enabled with the filter 'shawesome_c404_show_archive', fixed
- * notice text. Settings per post type and term rule and the notices tab
- * follow.
+ * Used if a post type or a term rule is set to a notice, see
+ * shawesome_c404_match().
  *
  * @package shawesome-contextual-404
  */
@@ -14,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Query var that marks the archive of a 404.
+ * Query var that marks the archive of a 404, contains the notice.
  */
 define( 'SHAWESOME_C404_ARCHIVE_VAR', 'shawesome_c404_archive' );
 
@@ -28,14 +27,7 @@ define( 'SHAWESOME_C404_ARCHIVE_VAR', 'shawesome_c404_archive' );
 function shawesome_c404_show_archive( $found ) {
 	global $wp_query;
 
-	/**
-	 * Filters whether a 404 shows the matching archive with a notice instead
-	 * of the 404 page.
-	 *
-	 * @param bool  $show  Whether to show the archive.
-	 * @param array $found Match, see shawesome_c404_find_match().
-	 */
-	if ( ! $found['archive'] || ! apply_filters( 'shawesome_c404_show_archive', false, $found ) ) {
+	if ( ! $found['notice'] ) {
 		return false;
 	}
 
@@ -43,7 +35,7 @@ function shawesome_c404_show_archive( $found ) {
 	$wp_query->query(
 		$found['archive'] + array(
 			'paged'                    => (int) get_query_var( 'paged' ),
-			SHAWESOME_C404_ARCHIVE_VAR => 1,
+			SHAWESOME_C404_ARCHIVE_VAR => shawesome_c404_translate( $found['notice'] ),
 		)
 	);
 
@@ -53,6 +45,8 @@ function shawesome_c404_show_archive( $found ) {
 	}
 
 	shawesome_c404_woocommerce_block_templates();
+	// Rendered before the <head>, which prints the styles of its blocks.
+	shawesome_c404_notice_content();
 
 	header( 'X-Robots-Tag: noindex' );
 	if ( ! shawesome_c404_rank_math_robots() ) {
@@ -117,44 +111,52 @@ function shawesome_c404_report_archive() {
 }
 
 /**
+ * Content of the notice, rendered once: Elementor, blocks or classic editor.
+ * Not with the filter 'the_content', to which other plugins add sharing
+ * buttons, related posts and the like.
+ *
+ * @return string HTML.
+ */
+function shawesome_c404_notice_content() {
+	static $content = null;
+
+	if ( null !== $content ) {
+		return $content;
+	}
+
+	$notice_id = (int) get_query_var( SHAWESOME_C404_ARCHIVE_VAR );
+
+	if ( shawesome_c404_elementor_enqueue_styles( $notice_id ) ) {
+		$content = trim( \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $notice_id, true ) );
+		return $content;
+	}
+
+	$content = (string) get_post_field( 'post_content', $notice_id );
+	$content = has_blocks( $content ) ? do_blocks( $content ) : wpautop( $content );
+	$content = do_shortcode( shortcode_unautop( wptexturize( $content ) ) );
+	$content = trim( wp_filter_content_tags( $content, 'shawesome_c404_notice' ) );
+
+	return $content;
+}
+
+/**
  * Notice above the archive, printed once.
  *
- * @return string HTML, empty after the first call.
+ * @return string HTML, empty after the first call or without content.
  */
 function shawesome_c404_notice() {
 	static $printed = false;
 
-	if ( $printed ) {
+	if ( $printed || '' === shawesome_c404_notice_content() ) {
 		return '';
 	}
 	$printed = true;
 
-	$object = get_queried_object();
-	if ( $object instanceof WP_Term ) {
-		$name = $object->name;
-		$url  = get_term_link( $object );
-	} else {
-		$name = post_type_archive_title( '', false );
-		$url  = get_post_type_archive_link( (string) get_query_var( 'post_type' ) );
-	}
-
 	ob_start();
 	?>
 	<section class="sc404-notice" aria-label="<?php esc_attr_e( 'Page not available', 'shawesome-contextual-404' ); ?>">
-		<svg class="sc404-notice__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
 		<div class="sc404-notice__body">
-			<p>
-				<?php
-				/* translators: %s: name of the archive, e.g. a product category. */
-				echo esc_html( sprintf( __( 'The page you were looking for is no longer available. Here is more from %s.', 'shawesome-contextual-404' ), $name ) );
-				?>
-			</p>
-			<p class="sc404-notice__links">
-				<?php if ( is_string( $url ) ) : ?>
-					<a href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Show all', 'shawesome-contextual-404' ); ?></a>
-				<?php endif; ?>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Back to home', 'shawesome-contextual-404' ); ?></a>
-			</p>
+			<?php echo shawesome_c404_notice_content(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered post content. ?>
 		</div>
 		<button type="button" class="sc404-notice__close" aria-label="<?php esc_attr_e( 'Dismiss notice', 'shawesome-contextual-404' ); ?>" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
 	</section>
