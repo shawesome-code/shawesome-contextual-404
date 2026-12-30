@@ -865,11 +865,12 @@ function shawesome_c404_describe_url( $url, $settings ) {
 	$request  = shawesome_c404_normalize_path( $path );
 	$segment  = strtok( $request, '/' );
 	$language = false !== $segment && in_array( $segment, array_map( 'strtolower', shawesome_c404_languages() ), true ) ? $segment : '';
-	$match    = shawesome_c404_find_match( shawesome_c404_strip_language( $request, $language ), shawesome_c404_query_vars_from_path( $request ), $settings );
+	$vars     = shawesome_c404_query_vars_from_path( $request );
+	$match    = shawesome_c404_find_match( shawesome_c404_strip_language( $request, $language ), $vars, $settings );
 	// Without a language prefix, the URL is in the default language.
 	$language = '' !== $language ? $language : shawesome_c404_default_language();
 
-	if ( $match['notice'] && shawesome_c404_archive_has_posts( $match['archive'] ) ) {
+	if ( $match['notice'] && shawesome_c404_archive_has_posts( $match['archive'], isset( $vars['paged'] ) ? (int) $vars['paged'] : 0 ) ) {
 		/* translators: %s: title of the notice */
 		$page = sprintf( __( 'Archive with notice: %s', 'shawesome-contextual-404' ), get_the_title( shawesome_c404_translate( $match['notice'], $language ) ) );
 	} else {
@@ -885,18 +886,19 @@ function shawesome_c404_describe_url( $url, $settings ) {
 }
 
 /**
- * Whether an archive has published posts. An empty archive is not shown.
+ * Whether a page of an archive has published posts. An empty one is not shown.
  *
  * @param array $archive Query vars of the archive.
+ * @param int   $paged   Page number, 0 for the first page.
  * @return bool
  */
-function shawesome_c404_archive_has_posts( $archive ) {
+function shawesome_c404_archive_has_posts( $archive, $paged ) {
 	$query = new WP_Query(
 		$archive + array(
-			'post_status'    => 'publish',
-			'posts_per_page' => 1,
-			'fields'         => 'ids',
-			'no_found_rows'  => true,
+			'post_status'   => 'publish',
+			'paged'         => $paged,
+			'fields'        => 'ids',
+			'no_found_rows' => true,
 		)
 	);
 
