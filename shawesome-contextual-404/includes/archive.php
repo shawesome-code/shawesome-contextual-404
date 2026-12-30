@@ -64,7 +64,56 @@ function shawesome_c404_show_archive( $found ) {
 	add_action( 'loop_start', 'shawesome_c404_loop_start_notice' );
 	add_action( 'wp_enqueue_scripts', 'shawesome_c404_enqueue_notice' );
 
+	// SEO plugins read the query within 'wp_head' and would print the canonical
+	// URL of the archive, themes need the archive while scripts are enqueued.
+	shawesome_c404_report_archive();
+	add_action( 'wp_head', 'shawesome_c404_report_archive_404', PHP_INT_MIN );
+	add_action( 'wp_enqueue_scripts', 'shawesome_c404_report_archive', PHP_INT_MIN );
+	add_action( 'wp_enqueue_scripts', 'shawesome_c404_report_archive_404', PHP_INT_MAX );
+	add_action( 'wp_head', 'shawesome_c404_report_archive', PHP_INT_MAX );
+
 	return true;
+}
+
+/**
+ * Switch the conditional tags between the archive and a plain 404.
+ * SEO plugins check for archives before they check for a 404, so all other
+ * tags have to be off.
+ *
+ * @param bool $is_404 Whether to report a 404. The first call has to be false,
+ *                     it keeps the tags of the archive.
+ */
+function shawesome_c404_set_archive_is_404( $is_404 ) {
+	global $wp_query;
+	static $tags = null;
+
+	if ( null === $tags ) {
+		$tags = array_filter(
+			get_object_vars( $wp_query ),
+			function ( $name ) {
+				return 0 === strpos( $name, 'is_' );
+			},
+			ARRAY_FILTER_USE_KEY
+		);
+	}
+
+	foreach ( $tags as $name => $value ) {
+		$wp_query->$name = $is_404 ? 'is_404' === $name : $value;
+	}
+}
+
+/**
+ * Report a 404 instead of the archive.
+ */
+function shawesome_c404_report_archive_404() {
+	shawesome_c404_set_archive_is_404( true );
+}
+
+/**
+ * Report the archive.
+ */
+function shawesome_c404_report_archive() {
+	shawesome_c404_set_archive_is_404( false );
 }
 
 /**
