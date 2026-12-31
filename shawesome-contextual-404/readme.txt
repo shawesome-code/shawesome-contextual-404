@@ -4,7 +4,7 @@ Tags: 404, error page, post type, not found, multilingual
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -145,6 +145,13 @@ The settings, all 404 pages and notices, the statistics and the remembered delet
 10. Front end: the 404 page for pages.
 
 == Changelog ==
+
+= 1.4.0 =
+* Archive with notice: instead of a 404 page, visitors can see the matching archive with a notice above it, e.g. the product category of a deleted product. Set per post type with an archive and per term rule; the URL and the status 404 stay the same.
+* Tab Notices: the notices are edited like the 404 pages, with the block editor or Elementor, and can be translated with Polylang.
+* The URL test shows whether a URL gets a 404 page or an archive with notice.
+* Start page in the "shawesome" menu: the plugins by shawesome, for this one with the default 404 page, the rules and the 404 errors of the month.
+* FAQ: suggestions for good 404 pages and how the archive with notice works.
 
 = 1.3.1 =
 * Block themes: a template of your own for 404 pages (`single-shawesome_404.html`) is now used instead of the page template.
